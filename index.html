@@ -371,6 +371,14 @@ main .inline-flex.p-1.rounded-xl{border-radius:999px!important;background:rgba(2
               <div><h4 class="text-sm font-bold mb-2">Jam tayang terbaik</h4><div id="apHours"></div><p id="apHoursSrc" class="text-xs text-zinc-500 mt-1"></p></div>
               <div><div class="flex items-center justify-between gap-2 mb-2"><h4 class="text-sm font-bold">Jadwal otomatis berikutnya</h4><button id="apPublishNextBtn" type="button" class="hidden px-3 py-1 rounded-full bg-[#2740d8] hover:bg-[#1f34b4] text-white text-[11px] font-semibold transition">Terbitkan Sekarang</button></div><p id="apCountdown" class="text-xs font-semibold text-[#2740d8] mb-1"></p><p id="apNext" class="text-sm text-zinc-700 leading-relaxed"></p><ul id="apUpcomingMini" class="mt-2 space-y-1.5 text-xs text-zinc-600"></ul></div>
             </div>
+            <div id="apNimbrungBox" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-emerald-900">Draf Komentar Postingan Ramai (Nimbrung)</h4>
+                <span id="apNimbrungCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+              </div>
+              <p class="text-[11px] text-emerald-800">Disiapkan otomatis oleh server Vercel dari kata kunci <code class="font-semibold">DISCOVERY_KEYWORDS</code>. Klik tombol untuk salin komentar &amp; buka postingan target.</p>
+              <div id="apNimbrungList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+            </div>
             <div><h4 class="text-sm font-bold mb-1">Laporan aktivitas</h4><ul id="apLog" class="ap-log"></ul></div>
           </section>
           <div class="card-ob" id="onboarding"><div class="ob-head"><h3>Langkah cepat untuk memulai</h3><span id="obProgress">0 dari 3 selesai</span></div><div class="ob" role="list" aria-label="Langkah memulai"><button type="button" class="ob-step" data-goto="pengaturan" data-ob="gemini" role="listitem"><span class="ob-dot">1</span><span><h4>Pasang Gemini API key</h4><p>Gratis dari Google AI Studio. Ini yang menulis konten untukmu.</p><span class="ob-tag">Wajib</span></span></button>
@@ -933,6 +941,29 @@ main .inline-flex.p-1.rounded-xl{border-radius:999px!important;background:rgba(2
                 </button>
                 <button id="clearThreadsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-rose-50 hover:text-rose-700 border border-zinc-200 text-zinc-700 text-xs font-medium transition">Putuskan Token</button>
               </div>
+            </div>
+          </div>
+
+          <div id="serverAccountsCard" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-900">Multi-Akun &amp; Sinkron Server Vercel (24/7)</h3>
+                <p class="text-xs text-zinc-500 mt-0.5">Setiap token yang divalidasi otomatis tersimpan ke Upstash Redis di Vercel agar bisa dipakai banyak akun tanpa edit Environment Variables.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="serverSyncBadge" class="ap-pill ap-off">Mengecek...</span>
+                <button id="serverSyncBtn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-800 text-xs font-semibold transition">Muat Ulang</button>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+              <div class="flex-1">
+                <label for="serverSecretInput" class="block text-xs font-medium text-zinc-700 mb-1">Dashboard Secret (Opsional, isi hanya jika kamu set <code class="text-zinc-900">DASHBOARD_SECRET</code> di Vercel)</label>
+                <input id="serverSecretInput" type="password" placeholder="Kosongkan jika tidak memakai DASHBOARD_SECRET" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <button id="saveServerSecretBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition shrink-0">Simpan Secret</button>
+            </div>
+            <div id="serverAccountsList" class="space-y-2">
+              <p class="text-xs text-zinc-500">Belum ada data dari server. Jika sudah di-deploy di Vercel, akun yang divalidasi akan muncul di sini.</p>
             </div>
           </div>
         </section>
@@ -2575,6 +2606,15 @@ Kembalikan HANYA JSON valid dengan format:
       renderGeneratedPosts();
       renderGeneratedReplies();
       showToast(`Akun Threads @${data.username || data.id} terhubung! Menjalankan analisa otomatis...`, 'success');
+      if (window.__serverSaveAccount) {
+        window.__serverSaveAccount({
+          id: data.id,
+          userId: data.id,
+          username: data.username || data.id,
+          token: tokenInput,
+          brandVoice: state.settings.brandVoice || ''
+        });
+      }
 
       if ((state.settings.geminiKey || '').trim()) {
         await runAccountAnalysis(false);
@@ -3174,7 +3214,18 @@ document.addEventListener('DOMContentLoaded',function(){
   $('apReply').addEventListener('change',function(){A().autoReply=this.checked;saveState();});
   if($('apApproveAllBtn')) $('apApproveAllBtn').addEventListener('click',function(){
     var n=0;
-    state.queue.forEach(function(q){ if(q.status==='awaiting_approval'){ q.status='pending'; n++; } });
+    var approvedBatch=[];
+    var acctId=state.settings.threadsUserId||'default';
+    var acctName=state.settings.threadsUsername||'';
+    state.queue.forEach(function(q){
+      if(q.status==='awaiting_approval'){
+        q.status='pending';
+        if(!q.accountId) q.accountId=acctId;
+        if(!q.accountUsername&&acctName) q.accountUsername=acctName;
+        approvedBatch.push(q);
+        n++;
+      }
+    });
     if(!n) return;
     log('plan','1x Approval selesai: '+n+' postingan resmi dijadwalkan & siap auto-post');
     saveState(); render();
@@ -3182,6 +3233,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(typeof renderQueue==='function') renderQueue();
     if(typeof renderHome==='function') renderHome();
     showToast(n+' postingan disetujui & langsung dijadwalkan otomatis!','success');
+    if(window.__serverPushQueue) window.__serverPushQueue(approvedBatch);
   });
   if($('apClearDraftsBtn')) $('apClearDraftsBtn').addEventListener('click',function(){
     var before=state.queue.length;
@@ -3246,6 +3298,226 @@ document.addEventListener('DOMContentLoaded',function(){
     else { tick(false); }
   },3000);
   if(window.lucide) lucide.createIcons();
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var badge = document.getElementById('serverSyncBadge');
+  var listEl = document.getElementById('serverAccountsList');
+  var secInput = document.getElementById('serverSecretInput');
+  var secBtn = document.getElementById('saveServerSecretBtn');
+  var syncBtn = document.getElementById('serverSyncBtn');
+  var nimBox = document.getElementById('apNimbrungBox');
+  var nimList = document.getElementById('apNimbrungList');
+  var nimCount = document.getElementById('apNimbrungCount');
+
+  if (secInput) secInput.value = state.settings.dashboardSecret || '';
+
+  function serverHeaders() {
+    var h = { 'Content-Type': 'application/json' };
+    var s = (state.settings.dashboardSecret || '').trim();
+    if (s) h['Authorization'] = 'Bearer ' + s;
+    return h;
+  }
+
+  function isHttpHosted() {
+    return location.protocol === 'http:' || location.protocol === 'https:';
+  }
+
+  function setBadge(text, cls) {
+    if (!badge) return;
+    badge.className = 'ap-pill ' + cls;
+    badge.textContent = text;
+  }
+
+  function renderServerAccounts(accounts) {
+    if (!listEl) return;
+    if (!Array.isArray(accounts) || !accounts.length) {
+      listEl.innerHTML = '<p class="text-xs text-zinc-500">Belum ada akun tersimpan di server. Validasi token Threads di atas agar otomatis masuk ke daftar multi-akun Vercel.</p>';
+      return;
+    }
+    var activeId = state.settings.threadsUserId || '';
+    listEl.innerHTML = accounts.map(function(a) {
+      var isAct = a.userId === activeId;
+      var srcTag = a.source === 'env'
+        ? '<span class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 text-[10px] font-bold">Env Vercel</span>'
+        : '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">Redis</span>';
+      var delBtn = a.source === 'redis'
+        ? '<button type="button" data-srv-del="' + escapeHtml(a.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">Hapus</button>'
+        : '';
+      return '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-50 border ' + (isAct ? 'border-emerald-400' : 'border-zinc-200') + '">' +
+        '<div class="min-w-0">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<span class="text-xs font-bold text-zinc-900">@' + escapeHtml(a.username || a.userId) + '</span>' +
+            srcTag +
+            (isAct ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Aktif</span>' : '') +
+          '</div>' +
+          '<div class="text-[11px] text-zinc-500 mt-0.5">ID: ' + escapeHtml(a.userId) + ' &middot; Token: ' + escapeHtml(a.tokenMasked || '****') + '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-1.5 shrink-0">' +
+          (!isAct ? '<button type="button" data-srv-use="' + escapeHtml(a.userId) + '" data-srv-name="' + escapeHtml(a.username || a.userId) + '" class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-[11px] font-semibold">Gunakan</button>' : '') +
+          delBtn +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderNimbrung(items) {
+    if (!nimBox || !nimList) return;
+    var list = Array.isArray(items) ? items : [];
+    nimBox.classList.toggle('hidden', !list.length);
+    if (nimCount) nimCount.textContent = String(list.length);
+    if (!list.length) return;
+    nimList.innerHTML = list.map(function(n, idx) {
+      return '<div class="bg-white border border-emerald-200 rounded-xl p-3 space-y-1.5">' +
+        '<div class="flex items-center justify-between gap-2 text-[11px]">' +
+          '<span class="font-bold text-emerald-800">@' + escapeHtml(n.username || 'threads_user') + ' <span class="font-normal text-zinc-500">#' + escapeHtml(n.keyword || '') + '</span></span>' +
+          '<button type="button" data-nim-idx="' + idx + '" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Salin &amp; Buka Post</button>' +
+        '</div>' +
+        '<p class="text-[11px] text-zinc-500 line-clamp-2">' + escapeHtml(n.targetText || '') + '</p>' +
+        '<p class="text-xs text-zinc-800 font-medium bg-emerald-50/70 rounded-lg p-2">' + escapeHtml(n.draftComment || '') + '</p>' +
+      '</div>';
+    }).join('');
+    window.__nimbrungItems = list;
+  }
+
+  async function serverSync(silent) {
+    if (!isHttpHosted()) {
+      setBadge('Mode Lokal', 'ap-off');
+      return;
+    }
+    try {
+      var res = await fetch('/api/queue', { method: 'GET', headers: serverHeaders() });
+      var ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        setBadge('Mode Statis', 'ap-off');
+        return;
+      }
+      var data = await res.json();
+      if (!res.ok || !data.ok) {
+        setBadge(res.status === 401 ? 'Butuh Secret' : 'Server Error', 'ap-semi');
+        if (!silent) showToast('Gagal sinkron server: ' + (data.error || res.status), 'error');
+        return;
+      }
+      setBadge('Terhubung 24/7', 'ap-on');
+      renderServerAccounts(data.accounts || []);
+      renderNimbrung(data.nimbrung || []);
+
+      // Gabungkan status published/failed dari server ke tampilan lokal
+      if (Array.isArray(data.queue) && data.queue.length) {
+        var changed = false;
+        data.queue.forEach(function(sq) {
+          var local = state.queue.find(function(lq) { return lq.id === sq.id; });
+          if (local && local.status !== sq.status && (sq.status === 'published' || sq.status === 'failed')) {
+            local.status = sq.status;
+            changed = true;
+          }
+        });
+        if (changed) {
+          saveState();
+          if (typeof renderCalendar === 'function') renderCalendar();
+          if (typeof renderQueue === 'function') renderQueue();
+          if (typeof renderHome === 'function') renderHome();
+        }
+      }
+      if (!silent) showToast('Data akun & laporan server Vercel diperbarui!', 'success');
+    } catch (e) {
+      setBadge('Offline / Lokal', 'ap-off');
+    }
+  }
+
+  async function serverSaveAccount(acct) {
+    if (!isHttpHosted()) return;
+    try {
+      var res = await fetch('/api/queue', {
+        method: 'POST',
+        headers: serverHeaders(),
+        body: JSON.stringify({ action: 'save_account', account: acct })
+      });
+      var data = await res.json();
+      if (res.ok && data.ok) {
+        showToast('Akun @' + (acct.username || acct.userId) + ' tersimpan di server Vercel (24/7)!', 'success');
+        serverSync(true);
+      }
+    } catch (e) {
+      // Abaikan jika belum di-deploy ke Vercel dengan Redis
+    }
+  }
+
+  async function serverPushQueue(items) {
+    if (!isHttpHosted() || !Array.isArray(items) || !items.length) return;
+    try {
+      var res = await fetch('/api/queue', {
+        method: 'POST',
+        headers: serverHeaders(),
+        body: JSON.stringify({ items: items })
+      });
+      var data = await res.json();
+      if (res.ok && data.ok) {
+        showToast(items.length + ' jadwal berhasil disinkron ke server Vercel (jalan walau browser ditutup)!', 'success');
+      }
+    } catch (e) {
+      // Abaikan pada mode lokal
+    }
+  }
+
+  if (secBtn) secBtn.addEventListener('click', function() {
+    state.settings.dashboardSecret = (secInput.value || '').trim();
+    saveState();
+    showToast('Dashboard Secret disimpan.', 'success');
+    serverSync(false);
+  });
+
+  if (syncBtn) syncBtn.addEventListener('click', function() { serverSync(false); });
+
+  if (listEl) listEl.addEventListener('click', async function(e) {
+    var useBtn = e.target.closest('[data-srv-use]');
+    if (useBtn) {
+      var uid = useBtn.getAttribute('data-srv-use');
+      var uname = useBtn.getAttribute('data-srv-name');
+      state.settings.threadsUserId = uid;
+      state.settings.threadsUsername = uname;
+      var uidEl = document.getElementById('threadsUserIdInput');
+      if (uidEl) uidEl.value = uid;
+      saveState();
+      updateStatusBadges();
+      showToast('Akun aktif diganti ke @' + uname, 'success');
+      serverSync(true);
+      return;
+    }
+    var delBtn = e.target.closest('[data-srv-del]');
+    if (delBtn) {
+      var aid = delBtn.getAttribute('data-srv-del');
+      try {
+        var res = await fetch('/api/queue?accountId=' + encodeURIComponent(aid), {
+          method: 'DELETE',
+          headers: serverHeaders()
+        });
+        if (res.ok) {
+          showToast('Akun dihapus dari server Vercel.', 'success');
+          serverSync(true);
+        }
+      } catch (err) {
+        showToast('Gagal menghapus akun dari server.', 'error');
+      }
+    }
+  });
+
+  if (nimList) nimList.addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-nim-idx]');
+    if (!btn) return;
+    var item = (window.__nimbrungItems || [])[Number(btn.getAttribute('data-nim-idx'))];
+    if (!item) return;
+    copyText(item.draftComment || '', 'Komentar nimbrung disalin! Tempel di postingan yang terbuka.');
+    if (item.permalink) window.open(item.permalink, '_blank', 'noopener,noreferrer');
+  });
+
+  window.__serverSync = serverSync;
+  window.__serverSaveAccount = serverSaveAccount;
+  window.__serverPushQueue = serverPushQueue;
+
+  setTimeout(function() { serverSync(true); }, 1800);
 });
 </script>
 </body>
