@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadsAI Studio — Konten Threads otomatis dengan Gemini</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .animate-pulse-soft { animation: pulse-soft 1.8s ease-in-out infinite; }
+  
+:root{--brand:#2740d8;--brand-d:#1d31ad;--brand-l:#eceffd;--ink:#0f1630;--bg:#f3f5f9;--line:#e3e7ef}
+body{background:var(--bg)!important;color:var(--ink);letter-spacing:-.003em}
+.min-h-screen.bg-white,.flex-1.bg-white{background:transparent!important}
+#sidebar{background:var(--ink)!important;border-color:transparent!important}
+#sidebar h1{color:#fff!important}#sidebar p{color:#97a0bd!important}
+#sidebar .bg-zinc-900.rounded-xl.w-9{background:var(--brand)!important}
+#sidebar .nav-btn{color:#b4bcd6}
+#sidebar .nav-btn:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+#sidebar .nav-btn.bg-zinc-900{background:rgba(255,255,255,.12)!important;color:#fff!important}
+#sidebar .nav-btn.text-zinc-600{color:#b4bcd6!important}
+#sidebar .border-t{border-color:rgba(255,255,255,.1)!important;background:transparent!important}
+#sidebarQueueBadge{background:var(--brand)!important;color:#fff!important}
+main h2{font-size:1.7rem!important;font-weight:800!important;letter-spacing:-.025em}
+main h2+p{font-size:.9rem!important;color:#5b6479!important;max-width:60ch;line-height:1.55}
+main .bg-white.border,main .border-zinc-200.rounded-2xl{border-color:var(--line)!important;box-shadow:0 1px 2px rgba(15,22,48,.04),0 8px 24px -16px rgba(15,22,48,.12)!important;border-radius:16px!important}
+main .bg-zinc-900,#confirmModal .bg-rose-600{background:var(--brand)!important}
+main .bg-zinc-900:hover{background:var(--brand-d)!important}
+main .text-indigo-600,main .text-indigo-700{color:var(--brand)!important}
+main .focus\:border-indigo-500:focus{border-color:var(--brand)!important;box-shadow:0 0 0 3px rgba(39,64,216,.14)}
+main input,main select,main textarea{background:#fff!important;border-color:#d5dbe8!important}
+main label{font-weight:600!important;color:#2b3452!important}
+main .studio-tab-btn{font-size:.8rem!important}
+.studio-tab-btn.bg-white{color:var(--brand)!important}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ob{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ob-step{display:flex;gap:14px;padding:20px 22px;text-align:left;border-right:1px solid var(--line);transition:background .15s;cursor:pointer}
+.ob-step:last-child{border-right:0}.ob-step:hover{background:#f8f9fd}
+.ob-dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #c7cee0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#7a849e}
+.ob-step.done .ob-dot{background:#12a150;border-color:#12a150;color:#fff}
+.ob-step h4{font-size:.9rem;font-weight:700}.ob-step p{font-size:.78rem;color:#5b6479;margin-top:2px;line-height:1.45}
+.ob-tag{font-size:.7rem;font-weight:600;color:var(--brand)}
+@media(max-width:760px){.ob{grid-template-columns:1fr}.ob-step{border-right:0;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v2 elegant layer ===== */
+:root{--brand:#2740d8;--brand2:#3d6cf2;--grad:linear-gradient(100deg,#2f3fe0 0%,#3d6cf2 100%)}
+body{background:radial-gradient(900px 520px at 100% -8%,#e3e2ff 0%,transparent 62%),radial-gradient(700px 420px at 0% 100%,#e6eeff 0%,transparent 60%),#f4f5fb!important}
+#sidebar{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 300' preserveAspectRatio='none'><path d='M0 150 C70 40 140 220 260 80 L260 300 L0 300Z' fill='%236d6bff' fill-opacity='.18'/><path d='M0 230 C80 150 160 270 260 170 L260 300 L0 300Z' fill='%232740d8' fill-opacity='.30'/></svg>") bottom/100% 52% no-repeat,var(--ink)!important}
+#sidebar .nav-btn{border-radius:14px!important;padding:.8rem 1rem!important;font-size:.92rem!important}
+#sidebar .nav-btn.bg-zinc-900{background:var(--grad)!important;box-shadow:0 8px 20px -8px rgba(61,108,242,.7)}
+#sidebar [id$=StatusBadge]{border-radius:999px!important;background:#fff!important}
+main{padding-top:2rem!important;max-width:72rem!important}
+main .p-5{padding:1.5rem!important}main .p-4{padding:1.15rem!important}
+main .bg-white.border,main .border-zinc-200.rounded-2xl{border-radius:22px!important;background:rgba(255,255,255,.88)!important;box-shadow:0 1px 1px rgba(15,22,48,.03),0 18px 40px -26px rgba(39,64,216,.28)!important}
+main button:not(#calendarGrid button):not(.studio-tab-btn){border-radius:999px!important}
+main .bg-zinc-900{background:var(--grad)!important;box-shadow:0 10px 22px -12px rgba(39,64,216,.8)}
+main input:not([type=checkbox]):not([type=file]):not([type=radio]),main select{border-radius:999px!important;padding-left:1.1rem!important}
+main textarea{border-radius:18px!important}
+main h3,main h4{letter-spacing:-.01em}
+.ph{display:grid!important;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+.ph-tile{grid-row:1/3;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e9ecff);color:var(--brand);box-shadow:0 12px 26px -14px rgba(39,64,216,.55),inset 0 0 0 1px #fff}
+.ph-tile svg{width:28px;height:28px}
+main .inline-flex.p-1.rounded-xl{border-radius:999px!important;background:rgba(255,255,255,.9)!important;border-color:var(--line)!important;padding:5px!important;box-shadow:0 10px 26px -18px rgba(39,64,216,.4)}
+.studio-tab-btn{border-radius:999px!important;padding:.55rem 1rem!important;display:inline-flex;align-items:center;gap:.4rem}
+.studio-tab-btn svg{width:15px;height:15px}
+.studio-tab-btn.bg-white{background:var(--grad)!important;color:#fff!important;box-shadow:0 8px 18px -10px rgba(39,64,216,.8)!important}
+#page-beranda .sm\:grid-cols-2>div{border-radius:22px!important}
+#page-beranda .sm\:grid-cols-2>div>div:first-child svg{width:44px!important;height:44px!important;padding:11px;border-radius:50%;order:2}
+#page-beranda .sm\:grid-cols-2>div:nth-child(1) svg{background:#e3ebff;color:#2f5fe0!important}
+#page-beranda .sm\:grid-cols-2>div:nth-child(2) svg{background:#dcf5ea;color:#0f9d6b!important}
+#page-beranda .sm\:grid-cols-2>div:nth-child(3) svg{background:#fdecc8;color:#d98a06!important}
+#page-beranda .sm\:grid-cols-2>div:nth-child(4) svg{background:#fde0e8;color:#d6336c!important}
+#page-beranda .sm\:grid-cols-2>div>div:first-child{font-weight:600;color:#3a4462!important}
+#page-beranda .lg\:grid-cols-2>div:nth-child(1){background:linear-gradient(135deg,#fff7e3,#fffdf6)!important}
+#page-beranda .lg\:grid-cols-2>div:nth-child(2){background:linear-gradient(135deg,#efecff,#fbfaff)!important}
+.card-ob{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:22px;padding:22px 26px;box-shadow:0 18px 40px -26px rgba(39,64,216,.28)}
+.ob-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ob-head h3{font-size:1.05rem;font-weight:800}.ob-head span{font-size:.78rem;font-weight:600;color:var(--brand);background:var(--brand-l);padding:.3rem .8rem;border-radius:999px}
+.ob{border:0!important;border-radius:0!important;background:transparent!important}
+.ob-step{padding:6px 24px 6px 0;align-items:flex-start;background:transparent!important}
+.ob-step:not(:first-child){padding-left:24px}
+.ob-dot{width:34px;height:34px;border-width:0;background:var(--brand-l);color:var(--brand);font-size:14px}
+.ob-step.done .ob-dot{background:#12a150;color:#fff}
+.ob-tag{display:inline-block;margin-top:10px;padding:.35rem .9rem;border:1px solid #c9d2f7;border-radius:999px;background:#fff}
+.ob-step:hover .ob-tag{background:var(--grad);color:#fff;border-color:transparent}
+.acc-head{cursor:pointer}.acc-chev{transition:transform .2s}.acc-closed .acc-chev{transform:rotate(-90deg)}.acc-closed .acc-body{display:none}
+.acc-body{margin-top:1rem}
+
+/* ===== autopilot ===== */
+.sw{position:relative;width:56px;height:32px;flex:none}
+.sw input{appearance:none;-webkit-appearance:none;width:56px;height:32px;border-radius:999px;background:#cfd6ea;cursor:pointer;transition:background .2s;margin:0;border:0!important;padding:0!important}
+.sw input:checked{background:var(--grad)}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,22,48,.3);transition:transform .2s;pointer-events:none}
+.sw:has(input:checked)::after{transform:translateX(24px)}
+.ap-pill{font-size:.75rem;font-weight:700;padding:.3rem .8rem;border-radius:999px}
+.ap-on{background:#dcf5ea;color:#0b7a52}.ap-semi{background:#fdecc8;color:#9a5d00}.ap-off{background:#eceffa;color:#5b6479}
+.ap-stat{background:#f6f8ff;border-radius:16px;padding:14px 16px}
+.ap-stat b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.ap-stat span{font-size:.76rem;color:#5b6479;font-weight:600}
+.ap-chip{display:inline-block;padding:.35rem .85rem;border-radius:999px;background:var(--brand-l);color:var(--brand);font-weight:700;font-size:.85rem;margin:0 6px 6px 0}
+.ap-log li{display:flex;gap:10px;font-size:.8rem;padding:8px 0;border-top:1px solid var(--line);color:#2b3452}
+.ap-log time{flex:none;width:92px;color:#7a849e}
+.ap-note{font-size:.78rem;color:#6a5200;background:#fff7e0;border-radius:12px;padding:.6rem .85rem}
+.ap-approve{background:#f4f7ff;border:1px solid #d5e0ff;border-radius:16px;padding:16px}
+.ap-approve-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.ap-draft-item{background:#fff;border:1px solid #e6ebf7;border-radius:12px;padding:10px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+
+</style>
+</head>
+<body class="min-h-screen bg-white text-zinc-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-lg font-bold text-zinc-900 mb-2">Konfirmasi</h3>
+      <p id="confirmMessage" class="text-sm text-zinc-600 mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">Batal</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Modal -->
+  <div id="scheduleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+          <i data-lucide="calendar-clock" class="w-5 h-5 text-indigo-600"></i> Jadwalkan Postingan
+        </h3>
+        <button id="closeScheduleModalBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-zinc-600 mb-1">Isi Postingan</label>
+          <textarea id="scheduleTextInput" rows="4" placeholder="Tulis isi postingan Threads..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-600 mb-1">Link Tambahan (Opsional)</label>
+          <input id="scheduleUrlInput" type="url" placeholder="https://..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-600 mb-1">Waktu Tayang</label>
+          <input id="scheduleTimeInput" type="datetime-local" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelScheduleBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">Batal</button>
+        <button id="saveScheduleBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 text-white transition">Simpan Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-zinc-900/30 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-white">
+    <!-- SIDEBAR MENU -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white border-r border-zinc-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="p-5 space-y-6 overflow-y-auto">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-zinc-900 flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="at-sign" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-sm font-bold tracking-tight text-zinc-900 leading-tight">ThreadsAI Studio</h1>
+              <p class="text-[11px] text-zinc-500">Gemini Gratis + Threads</p>
+            </div>
+          </div>
+          <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-1" aria-label="Menu Utama">
+          <p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Menu Utama</p>
+          <button data-nav="beranda" type="button" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+            <span>Beranda</span>
+          </button>
+          <button data-nav="kalender" type="button" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+              <span>Kalender Konten</span>
+            </span>
+            <span id="sidebarQueueBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-zinc-100 text-zinc-700">0</span>
+          </button>
+          <button data-nav="studio" type="button" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+            <span>Studio</span>
+          </button>
+          <button data-nav="pengaturan" type="button" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span>Pengaturan</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Live API Status -->
+      <div class="p-4 border-t border-zinc-200 space-y-2 bg-zinc-50/70">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Status Koneksi</p>
+        <button id="geminiStatusBadge" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition cursor-pointer">
+          <span class="flex items-center gap-2 truncate">
+            <span class="w-2 h-2 rounded-full shrink-0"></span>
+            <span id="geminiStatusText" class="truncate">Gemini: Belum Diatur</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 opacity-60"></i>
+        </button>
+        <button id="threadsStatusBadge" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition cursor-pointer">
+          <span class="flex items-center gap-2 truncate">
+            <span class="w-2 h-2 rounded-full shrink-0"></span>
+            <span id="threadsStatusText" class="truncate">Mode: 1-Klik Intent</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 opacity-60"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+      <!-- Mobile Top Bar -->
+      <header class="sticky top-0 z-20 lg:hidden bg-white/95 backdrop-blur-md border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-3">
+        <button id="openSidebarBtn" type="button" class="p-2 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-700 hover:text-zinc-900">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <span id="mobilePageTitle" class="text-sm font-bold text-zinc-900">Beranda</span>
+        <button id="mobileQuickStudioBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Studio</button>
+      </header>
+
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-7 space-y-6">
+
+        <!-- Due Queue Alert Banner -->
+        <div id="dueBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+              <i data-lucide="bell-ring" class="w-5 h-5 animate-pulse-soft"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-amber-900">Waktunya posting</h3>
+              <p id="dueBannerText" class="text-xs text-amber-800 mt-0.5 line-clamp-2"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            <button id="duePublishNowBtn" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">Post ke Threads Sekarang</button>
+            <button id="dueDismissBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-amber-200 hover:bg-amber-100 text-amber-900 text-xs font-medium transition">Tutup</button>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 1: BERANDA                            -->
+        <!-- ========================================== -->
+        <section id="page-beranda" class="page-panel space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-zinc-900">Beranda</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Pantau koneksi, jadwal, dan aktivitas akun Threads kamu.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="homeOpenAutopilotBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="bot" class="w-4 h-4"></i> Analisa &amp; 30-Hari Plan
+              </button>
+              <button data-goto="kalender" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i> Kalender Konten
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-1.5 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-zinc-500">
+                <span>Status Gemini API</span>
+                <i data-lucide="cpu" class="w-4 h-4 text-indigo-600"></i>
+              </div>
+              <p id="homeGeminiState" class="text-base font-bold text-zinc-900">Belum Diatur</p>
+              <p id="homeGeminiSub" class="text-[11px] text-zinc-500">Isi API Key gratis di Pengaturan</p>
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-1.5 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-zinc-500">
+                <span>Koneksi Threads</span>
+                <i data-lucide="at-sign" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <p id="homeThreadsState" class="text-base font-bold text-zinc-900">1-Klik Intent</p>
+              <p id="homeThreadsSub" class="text-[11px] text-zinc-500">Tanpa token Meta Developer</p>
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-1.5 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-zinc-500">
+                <span>Antrean Terjadwal</span>
+                <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <p id="homeQueueCount" class="text-2xl font-bold text-zinc-900">0</p>
+              <p class="text-[11px] text-zinc-500">Menunggu waktu tayang</p>
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-1.5 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-zinc-500">
+                <span>Total Aktivitas</span>
+                <i data-lucide="history" class="w-4 h-4 text-purple-600"></i>
+              </div>
+              <p id="homeHistoryCount" class="text-2xl font-bold text-zinc-900">0</p>
+              <p class="text-[11px] text-zinc-500">Post &amp; komentar dibuat/dikirim</p>
+            </div>
+          </div>
+
+          <section id="autopilotCard" class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-3 flex-wrap"><h3 class="text-lg font-bold">Autopilot konten</h3><span id="apStatus" class="ap-pill ap-off">Nonaktif</span><span id="apLastReport" class="text-[11px] text-zinc-500"></span></div>
+                <p class="text-sm text-zinc-600 max-w-2xl leading-relaxed">Membuat postingan, memilih jam tayang terbaik, memposting, dan membalas komentar secara otomatis. Kamu cukup membaca laporan di bawah.</p>
+              </div>
+              <label class="sw" title="Aktifkan autopilot"><input id="apSwitch" type="checkbox" aria-label="Aktifkan autopilot" /></label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-xs font-semibold text-zinc-700 flex items-center gap-2">Post/hari
+                <select id="apPerDay" class="text-sm py-1.5"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+              <label class="text-xs font-semibold text-zinc-700 flex items-center gap-2">Rentang
+                <select id="apHorizon" class="text-sm py-1.5"><option value="7">7 hari</option><option value="14">14 hari</option><option value="30">30 hari</option></select></label>
+              <label class="text-xs font-semibold text-zinc-700 flex items-center gap-2"><input id="apRequireApproval" type="checkbox" checked /> 1x Approval sebelum jadwal aktif</label>
+              <label class="text-xs font-semibold text-zinc-700 flex items-center gap-2"><input id="apReply" type="checkbox" checked /> Balas komentar otomatis</label>
+              <button id="apRunNow" type="button" class="px-4 py-2 text-xs font-semibold bg-white border border-zinc-200 text-zinc-800">Jalankan sekarang</button>
+              <button id="apCopyReportBtn" type="button" class="px-4 py-2 text-xs font-semibold bg-white border border-zinc-200 text-zinc-800">Salin Report</button>
+            </div>
+            <div id="apNote" class="ap-note hidden"></div>
+            <div id="apApprovalBox" class="ap-approve hidden space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="apApprovalTitle">Menunggu 1x Approval Jadwal</span>
+                  </h4>
+                  <p class="text-xs text-zinc-600 mt-0.5">Periksa ringkasan jadwal di jam terbaik berikut. Cukup <strong>1 kali klik</strong> untuk menyetujui &amp; menjadwalkan semuanya otomatis.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap shrink-0">
+                  <button id="apApproveAllBtn" type="button" class="px-4 py-2 rounded-full bg-[#2740d8] hover:bg-[#1f34b4] text-white text-xs font-bold transition shadow-sm">Setujui &amp; Jadwalkan Semua</button>
+                  <button id="apClearDraftsBtn" type="button" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-semibold transition">Hapus Draf</button>
+                </div>
+              </div>
+              <div id="apApprovalList" class="ap-approve-list"></div>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="ap-stat"><b id="apToday">0</b><span>Terbit hari ini</span></div>
+              <div class="ap-stat"><b id="apQueue">0</b><span>Terjadwal 7 hari</span></div>
+              <div class="ap-stat"><b id="apReplies">0</b><span>Balasan terkirim</span></div>
+              <div class="ap-stat"><b id="apFail">0</b><span>Gagal 7 hari</span></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div><h4 class="text-sm font-bold mb-2">Jam tayang terbaik</h4><div id="apHours"></div><p id="apHoursSrc" class="text-xs text-zinc-500 mt-1"></p></div>
+              <div><div class="flex items-center justify-between gap-2 mb-2"><h4 class="text-sm font-bold">Jadwal otomatis berikutnya</h4><button id="apPublishNextBtn" type="button" class="hidden px-3 py-1 rounded-full bg-[#2740d8] hover:bg-[#1f34b4] text-white text-[11px] font-semibold transition">Terbitkan Sekarang</button></div><p id="apCountdown" class="text-xs font-semibold text-[#2740d8] mb-1"></p><p id="apNext" class="text-sm text-zinc-700 leading-relaxed"></p><ul id="apUpcomingMini" class="mt-2 space-y-1.5 text-xs text-zinc-600"></ul></div>
+            </div>
+            <div><h4 class="text-sm font-bold mb-1">Laporan aktivitas</h4><ul id="apLog" class="ap-log"></ul></div>
+          </section>
+          <div class="card-ob" id="onboarding"><div class="ob-head"><h3>Langkah cepat untuk memulai</h3><span id="obProgress">0 dari 3 selesai</span></div><div class="ob" role="list" aria-label="Langkah memulai"><button type="button" class="ob-step" data-goto="pengaturan" data-ob="gemini" role="listitem"><span class="ob-dot">1</span><span><h4>Pasang Gemini API key</h4><p>Gratis dari Google AI Studio. Ini yang menulis konten untukmu.</p><span class="ob-tag">Wajib</span></span></button>
+            <button type="button" class="ob-step" data-goto="pengaturan" data-ob="threads" role="listitem"><span class="ob-dot">2</span><span><h4>Hubungkan akun Threads</h4><p>Memungkinkan analisa akun dan posting otomatis. Tanpa ini, kamu tetap bisa posting lewat 1-klik.</p><span class="ob-tag">Opsional</span></span></button>
+            <button type="button" class="ob-step" data-goto="studio" data-ob="post" role="listitem"><span class="ob-dot">3</span><span><h4>Buat konten pertama</h4><p>Buka Studio, tulis topik, lalu Gemini menyusun postingannya.</p><span class="ob-tag">Mulai di sini</span></span></button></div></div>
+          <div id="modeInfoBanner" class="hidden"><button id="dismissInfoBtn" type="button" class="hidden"></button></div>
+          <!-- Home 2-Column Overview -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i> Jadwal Terdekat
+                </h3>
+                <button data-goto="kalender" type="button" class="text-xs text-indigo-600 hover:text-indigo-700 font-semibold">Lihat Semua</button>
+              </div>
+              <div id="homeUpcomingList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-purple-600"></i> Aktivitas Terbaru
+                </h3>
+                <button id="homeOpenHistoryBtn" type="button" class="text-xs text-indigo-600 hover:text-indigo-700 font-semibold">Buka Riwayat</button>
+              </div>
+              <div id="homeRecentHistory" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 2: KALENDER KONTEN                    -->
+        <!-- ========================================== -->
+        <section id="page-kalender" class="page-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-zinc-900">Kalender Konten</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Klik tanggal untuk melihat atau menambah jadwal posting.</p>
+            </div>
+            <button id="addManualQueueBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h3 id="calendarMonthLabel" class="text-sm sm:text-base font-bold text-zinc-900"></h3>
+                <div class="flex items-center gap-1.5">
+                  <button id="calPrevBtn" type="button" class="p-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700 transition" title="Bulan Sebelumnya">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <button id="calTodayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 transition">Hari Ini</button>
+                  <button id="calNextBtn" type="button" class="p-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700 transition" title="Bulan Berikutnya">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-zinc-400 pb-1">
+                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+              </div>
+              <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-white border border-zinc-200 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                  <h3 id="selectedDateLabel" class="text-sm font-bold text-zinc-900">Semua Antrean Jadwal</h3>
+                  <p class="text-[11px] text-zinc-500">Pengingat aktif selama halaman ini terbuka</p>
+                </div>
+                <button id="showAllQueueBtn" type="button" class="text-xs text-indigo-600 hover:text-indigo-700 font-semibold hidden">Tampilkan Semua</button>
+              </div>
+              <div id="queueListContainer" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 3: STUDIO                             -->
+        <!-- ========================================== -->
+        <section id="page-studio" class="page-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-zinc-900">Studio</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Analisa akun, buat posting, dan siapkan komentar dalam satu tempat.</p>
+            </div>
+            <!-- Clean Segmented Control -->
+            <div class="inline-flex flex-wrap p-1 rounded-xl bg-zinc-100 border border-zinc-200 self-start gap-1">
+              <button data-studio-tab="autopilot" type="button" class="studio-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Analisa &amp; 30 Hari</button>
+              <button data-studio-tab="post" type="button" class="studio-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Buat Post</button>
+              <button data-studio-tab="reply" type="button" class="studio-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Auto-Komen</button>
+              <button data-studio-tab="history" type="button" class="studio-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Riwayat</button>
+            </div>
+          </div>
+
+          <!-- STUDIO SUB-TAB 0: ANALISA, REPORT AUTO-REPLY & 30-HARI PLAN -->
+          <div id="studio-autopilot" class="studio-panel space-y-6">
+            <!-- Control Bar -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="bot" class="w-5 h-5 text-indigo-600"></i> Analisa akun &amp; rencana 30 hari
+                  </h3>
+                  <p class="text-xs text-zinc-500 mt-1">
+                    Gemini mempelajari gaya akunmu, menyiapkan balasan komentar, dan menyusun rencana posting 30 hari.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button id="analyzeAccountBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold inline-flex items-center gap-2 transition disabled:opacity-50">
+                    <i data-lucide="scan-search" class="w-4 h-4"></i>
+                    <span>Analisa &amp; Buat Report 30 Hari</span>
+                  </button>
+                  <button id="runFullAutopilotBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-2 transition disabled:opacity-50">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>Eksekusi Auto-Post &amp; Reply</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Optional Manual Sample Paste when Threads Token is not connected -->
+              <div id="autopilotFallbackBox" class="hidden bg-zinc-50 border border-zinc-200 rounded-xl p-4 space-y-2.5">
+                <p class="text-xs text-amber-700 font-medium">
+                  Token Threads belum terhubung. Tempel 2–5 contoh postingan Threads Anda di bawah agar Gemini tetap bisa membuat analisa &amp; rencana 30 hari (atau masukkan Token di menu Pengaturan agar berjalan otomatis).
+                </p>
+                <textarea id="manualAccountPostsInput" rows="3" placeholder="Tempel beberapa contoh postingan Threads Anda di sini, pisahkan dengan baris baru..." class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-indigo-500"></textarea>
+              </div>
+
+              <!-- Periodic Autopilot Controls -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-zinc-100">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <label class="text-xs font-medium text-zinc-700">Autopilot Berkala:</label>
+                  <select id="autopilotIntervalSelect" class="bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-1.5 text-xs text-zinc-900 focus:outline-none focus:border-indigo-500">
+                    <option value="30">Tiap 30 Menit</option>
+                    <option value="60">Tiap 1 Jam</option>
+                    <option value="180">Tiap 3 Jam</option>
+                  </select>
+                  <label class="inline-flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
+                    <input id="autopilotAutoLearnVoice" type="checkbox" checked class="rounded border-zinc-300 text-indigo-600 focus:ring-0" />
+                    Update Brand Voice Otomatis
+                  </label>
+                </div>
+                <button id="toggleAutoCycleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs font-semibold text-zinc-800 inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Aktifkan Autopilot Berkala</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2-Column Clean Summary + Auto-Reply Report -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left: Learned Account Profile & Auto-Post Draft -->
+              <div class="lg:col-span-6 space-y-5">
+                <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                      <i data-lucide="brain" class="w-4 h-4 text-indigo-600"></i> Ringkasan Analisa Akun
+                    </h4>
+                    <button id="applyLearnedVoiceBtn" type="button" class="hidden text-xs text-indigo-600 hover:text-indigo-700 font-semibold">Terapkan ke Brand Voice</button>
+                  </div>
+                  <div id="accountAnalysisResult" class="text-xs text-zinc-600 leading-relaxed">
+                    Masukkan Token Threads di <strong>Pengaturan</strong> atau klik <strong>Analisa &amp; Buat Report 30 Hari</strong> untuk melihat laporan gaya bahasa dan strategi akun Anda.
+                  </div>
+                </div>
+
+                <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                      <i data-lucide="send" class="w-4 h-4 text-zinc-700"></i> Draft Postingan Hari Ini
+                    </h4>
+                    <span id="autopilotPostCount" class="text-xs font-mono text-zinc-500">0 / 500</span>
+                  </div>
+                  <textarea id="autopilotDraftPost" rows="4" placeholder="Draft postingan otomatis sesuai gaya akun Anda akan muncul di sini..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500"></textarea>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="autopilotPublishPostBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i> Auto-Post Sekarang (API)
+                    </button>
+                    <button id="autopilotIntentPostBtn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 1-Klik Post Threads
+                    </button>
+                    <button id="autopilotSchedulePostBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 transition">
+                      <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Jadwalkan
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Report Auto-Reply & Komentar Masuk -->
+              <div class="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="message-square-heart" class="w-4 h-4 text-emerald-600"></i> Report Auto-Reply &amp; Komentar Masuk
+                  </h4>
+                  <button id="replyAllDetectedBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Balas Semua (API)</button>
+                </div>
+                <div id="incomingCommentsContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                  <p class="text-xs text-zinc-500 py-8 text-center">Belum ada komentar masuk yang ditarik. Sambungkan Token Threads untuk melihat laporan komentar &amp; draft auto-reply.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bank Media Produk (5-6 Video / Foto untuk Rotasi 30 Hari) -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="film" class="w-4 h-4 text-indigo-600"></i> Bank Media Produk (5–6 Video / Foto untuk 30 Hari)
+                  </h4>
+                  <p class="text-xs text-zinc-500 mt-0.5">
+                    Tambahkan link video/foto produk (<code class="text-zinc-700">https://...</code> untuk Auto-Publish API) atau pilih file lokal untuk preview. Media akan diputar bergantian otomatis di rencana 30 hari.
+                  </p>
+                </div>
+                <span id="mediaBankCountBadge" class="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold shrink-0">0 Media</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                <input id="mediaLabelInput" type="text" placeholder="Nama produk / video (misal: Demo Template #1)" class="md:col-span-4 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-indigo-500" />
+                <select id="mediaTypeSelect" class="md:col-span-2 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-indigo-500">
+                  <option value="VIDEO">Video</option>
+                  <option value="IMAGE">Foto</option>
+                </select>
+                <input id="mediaUrlInput" type="url" placeholder="URL Publik https://... (untuk Auto-API)" class="md:col-span-4 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-indigo-500" />
+                <button id="addMediaUrlBtn" type="button" class="md:col-span-2 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">Tambah Media</button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>Upload File Video / Foto Lokal (Multi-Pilih)</span>
+                  <input id="mediaLocalFileInput" type="file" accept="video/*,image/*" multiple class="hidden" />
+                </label>
+                <span class="text-[11px] text-zinc-400">Tip: Meta Threads API mewajibkan URL publik <code class="text-zinc-600">https://</code> untuk auto-publish video/foto tanpa klik.</span>
+              </div>
+
+              <div id="mediaBankGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- 30-Day Content & Comment Roadmap -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-600"></i> Rencana Konten &amp; Auto-Komen 30 Hari ke Depan
+                  </h4>
+                  <p class="text-xs text-zinc-500 mt-0.5">Jadwal topik postingan harian &amp; strategi nimbrung komentar untuk 30 hari mendatang.</p>
+                </div>
+                <button id="import30DaysToCalendarBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition">
+                  <i data-lucide="calendar-check" class="w-4 h-4"></i> Masukkan 30 Hari ke Kalender Konten
+                </button>
+              </div>
+              <div id="plan30DaysContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+                <div class="col-span-full py-8 text-center text-xs text-zinc-500">
+                  Belum ada rencana 30 hari. Jalankan <strong>Analisa &amp; Buat Report 30 Hari</strong> di atas untuk membuatnya otomatis.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDIO SUB-TAB 1: BUAT POST -->
+          <div id="studio-post" class="studio-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-12 ap-note">Postingan rutin sudah dibuat dan dijadwalkan otomatis oleh <strong>Autopilot konten</strong> di Beranda. Generator ini untuk postingan manual satu kali.</div>
+            <div class="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-5 h-fit shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="wand-2" class="w-4 h-4 text-indigo-600"></i> Generator Postingan
+                </h3>
+                <button id="fillSampleTopicBtn" type="button" class="text-xs text-indigo-600 hover:text-indigo-700 font-semibold">Isi Contoh</button>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <label for="postTopic" class="block text-xs font-medium text-zinc-700 mb-1.5">Topik, Ide, atau Deskripsi Produk *</label>
+                  <textarea id="postTopic" rows="4" placeholder="Contoh: Tips hemat kelola gaji UMR biar tetap bisa nabung &amp; beli produk digital untuk side hustle..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500 transition"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="postFormat" class="block text-xs font-medium text-zinc-700 mb-1.5">Format</label>
+                    <select id="postFormat" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500">
+                      <option value="single">Single Post (1 Postingan)</option>
+                      <option value="thread3">Thread Berantai (3 Post)</option>
+                      <option value="thread5">Thread Mendalam (5 Post)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="postTone" class="block text-xs font-medium text-zinc-700 mb-1.5">Gaya Bahasa</label>
+                    <select id="postTone" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500">
+                      <option value="santai">Santai &amp; Relatable</option>
+                      <option value="edukasi">Edukasi &amp; Praktis</option>
+                      <option value="story">Storytelling / Curhat</option>
+                      <option value="softsell">Soft-Selling / Affiliate</option>
+                      <option value="diskusi">Pancing Diskusi / Opini</option>
+                      <option value="profesional">Profesional &amp; Ringkas</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="postLang" class="block text-xs font-medium text-zinc-700 mb-1.5">Bahasa</label>
+                    <select id="postLang" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500">
+                      <option value="id-casual">Indonesia (Natural / Gaul)</option>
+                      <option value="id-formal">Indonesia (Rapi)</option>
+                      <option value="en">English (Conversational)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="postLink" class="block text-xs font-medium text-zinc-700 mb-1.5">Link Lampiran (Opsional)</label>
+                    <input id="postLink" type="url" placeholder="https://link-produk.com" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="postMediaSelect" class="block text-xs font-medium text-zinc-700 mb-1.5">Lampirkan Video / Foto Produk (Opsional)</label>
+                  <select id="postMediaSelect" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500">
+                    <option value="">Tanpa Media (Teks Saja)</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
+                    <input id="optHook" type="checkbox" checked class="rounded border-zinc-300 text-indigo-600 focus:ring-0" />
+                    Hook Pembuka Kuat
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
+                    <input id="optCta" type="checkbox" checked class="rounded border-zinc-300 text-indigo-600 focus:ring-0" />
+                    CTA Pertanyaan
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
+                    <input id="optEmoji" type="checkbox" checked class="rounded border-zinc-300 text-indigo-600 focus:ring-0" />
+                    Emoji Natural
+                  </label>
+                </div>
+
+                <button id="generatePostBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Generate Postingan dengan Gemini</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="layout-list" class="w-4 h-4 text-indigo-600"></i> Hasil &amp; Preview Threads
+                </h3>
+                <span id="postResultMeta" class="text-xs text-zinc-500">Siap digunakan</span>
+              </div>
+              <div id="generatedPostsContainer" class="space-y-4"></div>
+            </div>
+          </div>
+
+          <!-- STUDIO SUB-TAB 2: AUTO-KOMEN -->
+          <div id="studio-reply" class="studio-panel hidden space-y-6">
+            <!-- Cari Postingan Rame / Akun Besar untuk Nimbrung -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-4">
+              <div>
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i> Cari Postingan Rame &amp; Akun Besar untuk Nimbrung
+                </h3>
+                <p class="text-xs text-zinc-500 mt-0.5">
+                  Cari topik populer via Threads API (butuh izin <code class="text-zinc-700">threads_keyword_search</code> dari Meta) atau buka pencarian Threads langsung, lalu pilih postingannya untuk dibuatkan komentar oleh Gemini.
+                </p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="discoveryKeywordInput" type="text" placeholder="Ketik topik/niche (misal: side hustle, produk digital, AI, skincare)..." class="flex-1 bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-amber-500" />
+                <select id="discoverySearchType" class="bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-amber-500">
+                  <option value="TOP">Populer (TOP)</option>
+                  <option value="RECENT">Terbaru (RECENT)</option>
+                </select>
+                <button id="searchPublicThreadsBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition">
+                  <i data-lucide="search" class="w-3.5 h-3.5"></i> Cari via API
+                </button>
+                <button id="searchThreadsWebBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Cari di Threads Web
+                </button>
+              </div>
+              <div id="discoveryResultsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-5 h-fit shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="message-circle-plus" class="w-4 h-4 text-emerald-600"></i> Generator Auto-Komen
+                  </h3>
+                  <button id="fillSampleReplyBtn" type="button" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold">Isi Contoh</button>
+                </div>
+
+                <div class="space-y-4">
+                  <div>
+                    <label for="targetPostText" class="block text-xs font-medium text-zinc-700 mb-1.5">Teks Postingan Threads Target *</label>
+                    <textarea id="targetPostText" rows="4" placeholder="Tempel teks postingan Threads orang lain yang ingin Anda komentari..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500 transition"></textarea>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="replyStyle" class="block text-xs font-medium text-zinc-700 mb-1.5">Gaya Komentar</label>
+                      <select id="replyStyle" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-emerald-500">
+                        <option value="insight">Insightful &amp; Nambah Nilai</option>
+                        <option value="witty">Lucu / Witty</option>
+                        <option value="support">Setuju &amp; Suportif</option>
+                        <option value="question">Tanya Balik (Buka Diskusi)</option>
+                        <option value="softcta">Soft-Promo (Halus)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="targetPostId" class="block text-xs font-medium text-zinc-700 mb-1.5">Post ID Target (Opsional API)</label>
+                      <input id="targetPostId" type="text" placeholder="Hanya untuk Mode Threads API" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="targetPostUrl" class="block text-xs font-medium text-zinc-700 mb-1.5">Link Postingan Target (Untuk 1-Klik Nimbrung)</label>
+                    <input id="targetPostUrl" type="url" placeholder="https://www.threads.net/@akun/post/..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500" />
+                  </div>
+
+                  <div>
+                    <label for="replyContext" class="block text-xs font-medium text-zinc-700 mb-1.5">Sudut Pandang / Info Tambahan (Opsional)</label>
+                    <input id="replyContext" type="text" placeholder="Contoh: Saya jual template Notion keuangan, kaitkan secara halus" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500" />
+                  </div>
+
+                  <div class="text-[11px] text-zinc-500 bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 leading-relaxed">
+                    Catatan Meta API: <code class="text-zinc-700">reply_to_id</code> hanya mengizinkan auto-reply di bawah postingan milik sendiri. Untuk nimbrung di postingan akun besar, gunakan tombol <strong>Salin &amp; Buka Post Target</strong>.
+                  </div>
+
+                  <button id="generateReplyBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Buat 3 Opsi Komentar (Gemini)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="messages-square" class="w-4 h-4 text-emerald-600"></i> Pilihan Komentar Siap Kirim
+                  </h3>
+                  <span class="text-xs text-zinc-500">Maks. 500 karakter / komentar</span>
+                </div>
+                <div id="generatedRepliesContainer" class="space-y-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDIO SUB-TAB 3: RIWAYAT -->
+          <div id="studio-history" class="studio-panel hidden space-y-4">
+            <div class="flex items-center justify-between bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+              <div>
+                <h3 class="text-base font-bold text-zinc-900">Riwayat Konten &amp; Aktivitas</h3>
+                <p class="text-xs text-zinc-500 mt-0.5">Semua post dan komentar yang pernah dibuat atau dikirim tersimpan lokal di perangkat Anda.</p>
+              </div>
+              <button id="clearHistoryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-rose-50 hover:text-rose-700 border border-zinc-200 text-xs font-medium text-zinc-700 transition">Hapus Semua</button>
+            </div>
+            <div id="historyListContainer" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 4: PENGATURAN (API & VALIDASI)        -->
+        <!-- ========================================== -->
+        <section id="page-pengaturan" class="page-panel hidden space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900">Pengaturan API &amp; Validasi</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Hubungkan Gemini dan Threads. Data disimpan hanya di browser kamu.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Gemini API Settings & Validation -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i> 1. API Gratis Gemini (Wajib)
+                </h3>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-600 hover:underline flex items-center gap-1 font-medium">
+                  Ambil Key Gratis <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+
+              <div id="geminiValidationBox" class="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="geminiValDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span id="geminiValMsg" class="text-zinc-700">Belum divalidasi. Masukkan key lalu klik Validasi &amp; Test.</span>
+                </div>
+                <span id="geminiValTime" class="text-[11px] text-zinc-400 shrink-0"></span>
+              </div>
+
+              <div>
+                <label for="geminiKeyInput" class="block text-xs font-medium text-zinc-700 mb-1.5">Gemini API Key</label>
+                <div class="flex gap-2">
+                  <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500" />
+                  <button id="toggleGeminiKeyBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-700 hover:text-zinc-900 text-xs font-medium">Lihat</button>
+                </div>
+                <p id="geminiFormatHint" class="text-[11px] text-zinc-500 mt-1">Format valid diawali <code class="text-zinc-700">AIza...</code> dan disimpan hanya di browser Anda.</p>
+              </div>
+
+              <div>
+                <label for="geminiModelSelect" class="block text-xs font-medium text-zinc-700 mb-1.5">Model Gemini</label>
+                <select id="geminiModelSelect" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500">
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Gratis &amp; Paling Direkomendasikan)</option>
+                  <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Super Cepat &amp; Ringan)</option>
+                  <option value="gemini-2.0-flash">gemini-2.0-flash (Alternatif Stabil)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="brandVoiceInput" class="block text-xs font-medium text-zinc-700 mb-1.5">Brand Voice / Persona Akun Anda</label>
+                <textarea id="brandVoiceInput" rows="3" placeholder="Contoh: Saya kreator edukasi keuangan &amp; produk digital. Pakai sapaan 'aku-kamu', jujur, tidak kaku." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 focus:outline-none focus:border-indigo-500"></textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button id="saveGeminiSettingsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">Simpan Pengaturan</button>
+                <button id="testGeminiBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600"></i> Validasi &amp; Test Gemini
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Threads Graph API Settings & Validation -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i> 2. Threads Graph API (Auto-Analisa &amp; Post)
+                </h3>
+                <a href="https://developers.facebook.com/docs/threads" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-600 hover:underline flex items-center gap-1 font-medium">
+                  Docs Meta <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+
+              <div id="threadsValidationBox" class="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="threadsValDot" class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+                  <span id="threadsValMsg" class="text-zinc-700">Mode 1-Klik Intent aktif (tanpa perlu token).</span>
+                </div>
+                <span id="threadsValUser" class="text-[11px] font-semibold text-emerald-700 shrink-0"></span>
+              </div>
+
+              <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs text-zinc-600 leading-relaxed">
+                Setelah token divalidasi (scope <code class="text-zinc-800">threads_basic</code>, <code class="text-zinc-800">threads_content_publish</code>, <code class="text-zinc-800">threads_manage_replies</code>), sistem otomatis menganalisa akun Anda dan membuat laporan auto-reply serta rencana 30 hari.
+              </div>
+
+              <div>
+                <label for="threadsUserIdInput" class="block text-xs font-medium text-zinc-700 mb-1.5">Threads User ID (Otomatis terisi saat validasi)</label>
+                <input id="threadsUserIdInput" type="text" placeholder="Contoh: 123456789012345" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 focus:outline-none focus:border-emerald-500" />
+              </div>
+
+              <div>
+                <label for="threadsTokenInput" class="block text-xs font-medium text-zinc-700 mb-1.5">Threads Access Token</label>
+                <div class="flex gap-2">
+                  <input id="threadsTokenInput" type="password" placeholder="THQWJ..." class="flex-1 bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-sm text-zinc-900 focus:outline-none focus:border-emerald-500" />
+                  <button id="toggleThreadsTokenBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-700 hover:text-zinc-900 text-xs font-medium">Lihat</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button id="saveThreadsSettingsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Simpan &amp; Analisa Otomatis</button>
+                <button id="testThreadsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Validasi &amp; Analisa Akun
+                </button>
+                <button id="clearThreadsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-rose-50 hover:text-rose-700 border border-zinc-200 text-zinc-700 text-xs font-medium transition">Putuskan Token</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // Safe Storage & State
+    // ==============================
+    const STORAGE_KEY = 'threads_ai_studio_v3_light';
+
+    function loadState() {
+      const defaults = {
+        activePage: 'beranda',
+        activeStudioTab: 'autopilot',
+        infoDismissed: false,
+        settings: {
+          geminiKey: '',
+          geminiModel: 'gemini-2.5-flash',
+          geminiValidated: false,
+          geminiValidatedAt: '',
+          brandVoice: 'Gaya bahasa Indonesia santai, jujur, relatable, pakai sapaan aku-kamu.',
+          threadsUserId: '',
+          threadsToken: '',
+          threadsUsername: '',
+          threadsValidated: false
+        },
+        accountAnalysis: null,
+        incomingComments: [],
+        plan30Days: [],
+        productMedia: [],
+        generatedPosts: [
+          {
+            id: 'demo-1',
+            text: 'Banyak orang nunda bikin konten di Threads karena ngerasa harus nunggu sempurna dulu. Padahal yang paling sering rame justru tulisan jujur 3 kalimat yang ditulis dalam 2 menit. Setuju nggak?',
+            url: ''
+          }
+        ],
+        generatedReplies: [
+          {
+            id: 'demo-rep-1',
+            angle: 'Insightful',
+            text: 'Setuju banget! Di Threads justru konsistensi ngobrol santai tiap hari lebih kerasa dampaknya daripada nunggu satu post "sempurna" seminggu sekali.'
+          }
+        ],
+        queue: [],
+        history: []
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('threads_ai_studio_v2') || localStorage.getItem('threads_ai_studio_v1');
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          settings: { ...defaults.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let state = loadState();
+    let dueQueueItemId = null;
+    let calCurrentDate = new Date();
+    let selectedDateFilter = null;
+    let autoCycleTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ==============================
+    // UI Helpers (Toast, Modal, Copy)
+    // ==============================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        error: 'bg-rose-50 border-rose-200 text-rose-900',
+        warning: 'bg-amber-50 border-amber-200 text-amber-900',
+        info: 'bg-white border-zinc-200 text-zinc-900'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-medium shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    let confirmResolver = null;
+    function showConfirm(title, message) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    }
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmResolver) confirmResolver(false);
+    });
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmResolver) confirmResolver(true);
+    });
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast('Teks berhasil disalin!', 'success');
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Teks berhasil disalin!', 'success');
+        return true;
+      } catch (err) {
+        showToast('Gagal menyalin teks secara otomatis.', 'error');
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // ==============================
+    // Sidebar Navigation & Studio Tabs
+    // ==============================
+    const PAGE_TITLES = {
+      beranda: 'Beranda',
+      kalender: 'Kalender Konten',
+      studio: 'Studio',
+      pengaturan: 'Pengaturan'
+    };
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    function switchPage(pageId) {
+      if (!PAGE_TITLES[pageId]) pageId = 'beranda';
+      state.activePage = pageId;
+      saveState();
+
+      document.querySelectorAll('.page-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `page-${pageId}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === pageId;
+        btn.classList.toggle('bg-zinc-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-zinc-600', !active);
+        btn.classList.toggle('hover:bg-zinc-100', !active);
+        btn.classList.toggle('hover:text-zinc-900', !active);
+      });
+
+      document.getElementById('mobilePageTitle').textContent = PAGE_TITLES[pageId];
+      closeMobileSidebar();
+
+      if (pageId === 'beranda') renderHome();
+      if (pageId === 'kalender') {
+        renderCalendar();
+        renderQueue();
+      }
+      if (pageId === 'studio') {
+        updateAutopilotFallbackVisibility();
+      }
+    }
+
+    function switchStudioTab(tabId) {
+      state.activeStudioTab = tabId;
+      saveState();
+      document.querySelectorAll('.studio-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `studio-${tabId}`);
+      });
+      document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
+        const active = btn.dataset.studioTab === tabId;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-zinc-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-zinc-500', !active);
+        btn.classList.toggle('hover:text-zinc-900', !active);
+      });
+      if (tabId === 'autopilot') updateAutopilotFallbackVisibility();
+    }
+
+    // ==============================
+    // Status & Validation Badges
+    // ==============================
+    function updateStatusBadges() {
+      const gKey = (state.settings.geminiKey || '').trim();
+      const hasGemini = gKey.length > 10;
+      const gBadge = document.getElementById('geminiStatusBadge');
+      const gText = document.getElementById('geminiStatusText');
+
+      gBadge.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
+        state.settings.geminiValidated && hasGemini
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : hasGemini
+            ? 'bg-indigo-50 border-indigo-200 text-indigo-800'
+            : 'bg-amber-50 border-amber-200 text-amber-800'
+      }`;
+      gBadge.querySelector('span span').className = `w-2 h-2 rounded-full shrink-0 ${
+        state.settings.geminiValidated && hasGemini ? 'bg-emerald-500' : hasGemini ? 'bg-indigo-500' : 'bg-amber-500'
+      }`;
+      gText.textContent = state.settings.geminiValidated && hasGemini
+        ? 'Gemini: Tervalidasi'
+        : hasGemini
+          ? 'Gemini: Tersimpan'
+          : 'Gemini: Belum Diatur';
+
+      const hasThreads = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+      const tBadge = document.getElementById('threadsStatusBadge');
+      const tText = document.getElementById('threadsStatusText');
+
+      tBadge.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
+        hasThreads
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : 'bg-white border-zinc-200 text-zinc-700'
+      }`;
+      tBadge.querySelector('span span').className = `w-2 h-2 rounded-full shrink-0 ${hasThreads ? 'bg-emerald-500' : 'bg-indigo-500'}`;
+      tText.textContent = hasThreads
+        ? `Threads: @${state.settings.threadsUsername || 'API Aktif'}`
+        : 'Mode: 1-Klik Intent';
+
+      const pendingCount = state.queue.filter(q => q.status === 'pending' || q.status === 'due').length;
+      document.getElementById('sidebarQueueBadge').textContent = pendingCount;
+
+      updateValidationBoxes();
+      updateAutopilotFallbackVisibility();
+    }
+
+    function updateAutopilotFallbackVisibility() {
+      const hasThreads = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+      const fallback = document.getElementById('autopilotFallbackBox');
+      if (fallback) {
+        fallback.classList.toggle('hidden', hasThreads);
+      }
+    }
+
+    function updateValidationBoxes() {
+      const gKey = (state.settings.geminiKey || '').trim();
+      const gDot = document.getElementById('geminiValDot');
+      const gMsg = document.getElementById('geminiValMsg');
+      const gTime = document.getElementById('geminiValTime');
+
+      if (!gKey) {
+        gDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        gMsg.textContent = 'Belum ada API Key. Ambil gratis di Google AI Studio.';
+        gTime.textContent = '';
+      } else if (state.settings.geminiValidated) {
+        gDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        gMsg.textContent = `Valid & terhubung (${state.settings.geminiModel}).`;
+        gTime.textContent = state.settings.geminiValidatedAt ? new Date(state.settings.geminiValidatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+      } else {
+        gDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0';
+        gMsg.textContent = 'Key tersimpan, klik "Validasi & Test Gemini" untuk cek koneksi.';
+        gTime.textContent = '';
+      }
+
+      const tDot = document.getElementById('threadsValDot');
+      const tMsg = document.getElementById('threadsValMsg');
+      const tUser = document.getElementById('threadsValUser');
+      const hasThreads = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+
+      if (hasThreads && state.settings.threadsValidated) {
+        tDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        tMsg.textContent = 'Token Threads valid & siap Analisa/Auto-Publish.';
+        tUser.textContent = state.settings.threadsUsername ? `@${state.settings.threadsUsername}` : `ID: ${state.settings.threadsUserId}`;
+      } else if (hasThreads) {
+        tDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        tMsg.textContent = 'Token tersimpan. Klik "Validasi & Analisa Akun" untuk verifikasi.';
+        tUser.textContent = '';
+      } else {
+        tDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0';
+        tMsg.textContent = 'Mode 1-Klik Intent aktif (tanpa perlu token).';
+        tUser.textContent = '';
+      }
+    }
+
+    // ==============================
+    // Home Dashboard Render
+    // ==============================
+    function renderHome() {
+      const gKey = (state.settings.geminiKey || '').trim();
+      document.getElementById('homeGeminiState').textContent = state.settings.geminiValidated && gKey
+        ? 'Tervalidasi ✓'
+        : gKey ? 'Tersimpan' : 'Belum Diatur';
+      document.getElementById('homeGeminiSub').textContent = gKey
+        ? `Model: ${state.settings.geminiModel}`
+        : 'Isi API Key gratis di Pengaturan';
+
+      const hasThreads = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+      document.getElementById('homeThreadsState').textContent = hasThreads ? 'Auto-API Aktif' : '1-Klik Intent';
+      document.getElementById('homeThreadsSub').textContent = hasThreads
+        ? `@${state.settings.threadsUsername || state.settings.threadsUserId}`
+        : 'Tanpa token Meta Developer';
+
+      const pending = state.queue.filter(q => q.status === 'pending' || q.status === 'due');
+      document.getElementById('homeQueueCount').textContent = pending.length;
+      document.getElementById('homeHistoryCount').textContent = state.history.length;
+
+      const upcomingEl = document.getElementById('homeUpcomingList');
+      if (!pending.length) {
+        upcomingEl.innerHTML = `<p class="text-xs text-zinc-400 py-4 text-center">Belum ada jadwal tayang. Buat post di Studio atau impor rencana 30 hari.</p>`;
+      } else {
+        const top = [...pending].sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt)).slice(0, 3);
+        upcomingEl.innerHTML = top.map(item => `
+          <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-amber-700 font-semibold">${escapeHtml(new Date(item.scheduledAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
+              <span class="text-zinc-500">${item.status === 'due' ? 'Siap Tayang' : 'Terjadwal'}</span>
+            </div>
+            <p class="text-xs text-zinc-800 line-clamp-2">${escapeHtml(item.text)}</p>
+          </div>
+        `).join('');
+      }
+
+      const recentEl = document.getElementById('homeRecentHistory');
+      if (!state.history.length) {
+        recentEl.innerHTML = `<p class="text-xs text-zinc-400 py-4 text-center">Belum ada aktivitas tercatat.</p>`;
+      } else {
+        recentEl.innerHTML = state.history.slice(0, 3).map(h => `
+          <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-indigo-700 font-semibold">${escapeHtml(h.type)}</span>
+              <span class="text-zinc-500">${escapeHtml(new Date(h.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }))}</span>
+            </div>
+            <p class="text-xs text-zinc-800 line-clamp-2">${escapeHtml(h.text)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==============================
+    // Calendar Render
+    // ==============================
+    function renderCalendar() {
+      const year = calCurrentDate.getFullYear();
+      const month = calCurrentDate.getMonth();
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = toLocalDateKey(new Date());
+
+      const countsByDay = {};
+      state.queue.forEach(item => {
+        const key = toLocalDateKey(new Date(item.scheduledAt));
+        countsByDay[key] = (countsByDay[key] || 0) + 1;
+      });
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-14 sm:h-16 rounded-xl bg-zinc-50/60"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const count = countsByDay[dateKey] || 0;
+        const isToday = dateKey === todayKey;
+        const isSelected = dateKey === selectedDateFilter;
+
+        html += `
+          <button data-cal-date="${dateKey}" type="button" class="h-14 sm:h-16 rounded-xl p-1.5 flex flex-col items-start justify-between border text-left transition ${
+            isSelected
+              ? 'bg-zinc-900 border-zinc-900 text-white'
+              : isToday
+                ? 'bg-indigo-50 border-indigo-300 text-indigo-900'
+                : 'bg-white border-zinc-200 hover:border-zinc-400 text-zinc-800'
+          }">
+            <span class="text-xs font-semibold">${d}</span>
+            ${count > 0 ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'}">${count} post</span>` : ''}
+          </button>
+        `;
+      }
+      document.getElementById('calendarGrid').innerHTML = html;
+    }
+
+    document.getElementById('calPrevBtn').addEventListener('click', () => {
+      calCurrentDate = new Date(calCurrentDate.getFullYear(), calCurrentDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById('calNextBtn').addEventListener('click', () => {
+      calCurrentDate = new Date(calCurrentDate.getFullYear(), calCurrentDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById('calTodayBtn').addEventListener('click', () => {
+      calCurrentDate = new Date();
+      selectedDateFilter = toLocalDateKey(new Date());
+      renderCalendar();
+      renderQueue();
+    });
+
+    document.getElementById('showAllQueueBtn').addEventListener('click', () => {
+      selectedDateFilter = null;
+      renderCalendar();
+      renderQueue();
+    });
+
+    // ==============================
+    // Gemini API Client
+    // ==============================
+    async function callGemini(promptText) {
+      const key = (state.settings.geminiKey || '').trim();
+      if (!key) {
+        showToast('Masukkan Gemini API Key gratis Anda terlebih dahulu di menu Pengaturan.', 'warning');
+        switchPage('pengaturan');
+        throw new Error('NO_GEMINI_KEY');
+      }
+      const model = state.settings.geminiModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.85,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Respons Gemini kosong.');
+      const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, ''); return JSON.parse(cleaned);
+    }
+
+    // ==============================
+    // Threads Publishing & Account Reader
+    // ==============================
+    function openThreadsIntent(text, url = '') {
+      let intentUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`;
+      if (url && url.trim()) {
+        intentUrl += `&url=${encodeURIComponent(url.trim())}`;
+      }
+      window.open(intentUrl, '_blank', 'noopener,noreferrer');
+      addHistory('Post Intent', text);
+      showToast('Membuka composer Threads dengan teks siap kirim!', 'success');
+    }
+
+    async function publishToThreadsAPI(text, replyToId = '', mediaType = 'TEXT', mediaUrl = '') {
+      const userId = (state.settings.threadsUserId || '').trim();
+      const token = (state.settings.threadsToken || '').trim();
+      if (!userId || !token) {
+        showToast('Mode Auto-API butuh Threads User ID & Token. Gunakan 1-Klik Intent atau isi token di Pengaturan.', 'warning');
+        return false;
+      }
+
+      try {
+        const isPublicMedia = mediaUrl && /^https?:\/\//i.test(mediaUrl);
+        const effectiveType = (mediaType === 'VIDEO' || mediaType === 'IMAGE') && isPublicMedia ? mediaType : 'TEXT';
+
+        const params = new URLSearchParams({
+          media_type: effectiveType,
+          text: text.slice(0, 500),
+          access_token: token
+        });
+        if (effectiveType === 'IMAGE') params.set('image_url', mediaUrl);
+        if (effectiveType === 'VIDEO') params.set('video_url', mediaUrl);
+        if (replyToId && replyToId.trim()) {
+          params.set('reply_to_id', replyToId.trim());
+        }
+
+        const createRes = await fetch(`https://graph.threads.net/v1.0/${encodeURIComponent(userId)}/threads`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: params.toString()
+        });
+        const createData = await createRes.json();
+        if (!createRes.ok || !createData.id) {
+          throw new Error(createData?.error?.message || 'Gagal membuat container Threads.');
+        }
+
+        if (effectiveType !== 'TEXT') {
+          showToast(`Memproses ${effectiveType.toLowerCase()} di server Threads...`, 'info');
+          for (let attempt = 0; attempt < 8; attempt++) {
+            await new Promise(r => setTimeout(r, 4000));
+            const stRes = await fetch(`https://graph.threads.net/v1.0/${encodeURIComponent(createData.id)}?fields=status,error_message&access_token=${encodeURIComponent(token)}`);
+            const stData = await stRes.json();
+            if (stData.status === 'FINISHED' || stData.status === 'PUBLISHED') break;
+            if (stData.status === 'ERROR' || stData.status === 'EXPIRED') {
+              throw new Error(stData.error_message || `Container media ${stData.status}`);
+            }
+          }
+        }
+
+        const pubParams = new URLSearchParams({
+          creation_id: createData.id,
+          access_token: token
+        });
+        const pubRes = await fetch(`https://graph.threads.net/v1.0/${encodeURIComponent(userId)}/threads_publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: pubParams.toString()
+        });
+        const pubData = await pubRes.json();
+        if (!pubRes.ok || !pubData.id) {
+          throw new Error(pubData?.error?.message || 'Gagal mempublikasikan post Threads.');
+        }
+
+        const label = replyToId ? 'Auto-Reply API' : effectiveType !== 'TEXT' ? `Auto-Post ${effectiveType} API` : 'Auto-Post API';
+        addHistory(label, text);
+        showToast('Berhasil terpublikasi otomatis ke Threads!', 'success');
+        return true;
+      } catch (err) {
+        showToast(`Gagal Threads API: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    async function fetchConnectedThreadsData() {
+      const token = (state.settings.threadsToken || '').trim();
+      if (!token) return null;
+
+      const postsRes = await fetch(`https://graph.threads.net/v1.0/me/threads?fields=id,text,media_type,timestamp,permalink&limit=12&access_token=${encodeURIComponent(token)}`);
+      const postsJson = await postsRes.json();
+      if (!postsRes.ok) {
+        throw new Error(postsJson?.error?.message || 'Gagal mengambil postingan akun Threads.');
+      }
+      const posts = Array.isArray(postsJson.data) ? postsJson.data : [];
+      const myUsername = (state.settings.threadsUsername || '').toLowerCase();
+
+      const comments = [];
+      for (const p of posts.slice(0, 4)) {
+        try {
+          const repRes = await fetch(`https://graph.threads.net/v1.0/${encodeURIComponent(p.id)}/replies?fields=id,text,username,timestamp,hide_status&reverse=true&access_token=${encodeURIComponent(token)}`);
+          const repJson = await repRes.json();
+          if (repRes.ok && Array.isArray(repJson.data)) {
+            repJson.data.forEach(c => {
+              if (c.text && (!myUsername || (c.username || '').toLowerCase() !== myUsername)) {
+                comments.push({
+                  id: c.id,
+                  username: c.username || 'pengguna',
+                  text: c.text,
+                  parentPostText: p.text || '(Media Post)',
+                  timestamp: c.timestamp,
+                  replied: false,
+                  suggestedReply: ''
+                });
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      return { posts, comments: comments.slice(0, 8) };
+    }
+
+    // ==============================
+    // Analisa Akun, Auto-Reply Report & 30-Day Plan
+    // ==============================
+    async function runAccountAnalysis(autoExecute = false) {
+      const hasThreads = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+      const analyzeBtn = document.getElementById('analyzeAccountBtn');
+      const autopilotBtn = document.getElementById('runFullAutopilotBtn');
+      analyzeBtn.disabled = true;
+      autopilotBtn.disabled = true;
+
+      try {
+        let sampleTexts = [];
+        let fetchedComments = [];
+
+        if (hasThreads) {
+          showToast('Menarik postingan & komentar terbaru dari akun Threads...', 'info');
+          const data = await fetchConnectedThreadsData();
+          sampleTexts = (data.posts || []).map(p => p.text).filter(Boolean);
+          fetchedComments = data.comments || [];
+        } else {
+          const manualRaw = document.getElementById('manualAccountPostsInput').value.trim();
+          if (!manualRaw) {
+            showToast('Sambungkan Token Threads di Pengaturan atau tempel contoh postingan Anda di kotak yang tersedia.', 'warning');
+            return false;
+          }
+          sampleTexts = manualRaw.split('\n').map(s => s.trim()).filter(Boolean);
+        }
+
+        if (!sampleTexts.length) {
+          showToast('Belum ditemukan postingan teks pada akun Threads Anda.', 'warning');
+          return false;
+        }
+
+        showToast('Gemini menganalisa akun & menyusun rencana 30 hari...', 'info');
+
+        const commentsPayload = fetchedComments.map((c, idx) => ({
+          index: idx,
+          id: c.id,
+          username: c.username,
+          comment: c.text,
+          on_post: c.parentPostText.slice(0, 140)
+        }));
+
+        const prompt = `Kamu adalah AI Social Media Strategist untuk Meta Threads.
+Berikut adalah postingan terbaru dari akun Threads pengguna:
+${sampleTexts.map((t, i) => `${i + 1}. "${t}"`).join('\n')}
+
+${commentsPayload.length ? `Berikut adalah komentar masuk dari audiens yang perlu dibalas:\n${JSON.stringify(commentsPayload)}` : 'Belum ada komentar masuk.'}
+
+Tugasmu:
+1. Analisa gaya bahasa, nada bicara, dan topik utama akun ini (2-3 kalimat).
+2. Buat 1 kalimat "learned_brand_voice" yang siap dipakai sebagai persona akun.
+3. Buat 1 postingan Threads baru ("new_post", maksimal 450 karakter, tanpa markdown) untuk hari ini.
+4. Untuk setiap komentar masuk di daftar di atas (jika ada), buat 1 balasan natural & ramah ("suggested_replies": [{"id": "id_komentar", "reply": "teks balasan maks 350 karakter"}]).
+5. Buat rencana konten & strategi komentar untuk 30 HARI KE DEPAN ("plan_30_days": tepat 30 item untuk hari 1 s/d 30), masing-masing berisi:
+   - "day": angka 1..30
+   - "post_draft": teks postingan Threads siap tayang (maks 280 karakter, natural, sesuai gaya akun)
+   - "comment_focus": topik/niche akun besar yang sebaiknya dikomentari hari itu (1 kalimat singkat)
+
+Kembalikan HANYA JSON valid:
+{
+  "summary": "...",
+  "top_topics": ["topik1", "topik2"],
+  "learned_brand_voice": "...",
+  "new_post": "...",
+  "suggested_replies": [{"id": "...", "reply": "..."}],
+  "plan_30_days": [{"day": 1, "post_draft": "...", "comment_focus": "..."}]
+}`;
+
+        const aiResult = await callGemini(prompt);
+
+        state.accountAnalysis = {
+          summary: aiResult.summary || '',
+          topTopics: Array.isArray(aiResult.top_topics) ? aiResult.top_topics : [],
+          learnedBrandVoice: aiResult.learned_brand_voice || '',
+          analyzedAt: new Date().toISOString()
+        };
+
+        document.getElementById('autopilotDraftPost').value = aiResult.new_post || '';
+        updateAutopilotDraftCount();
+
+        if (document.getElementById('autopilotAutoLearnVoice').checked && aiResult.learned_brand_voice) {
+          state.settings.brandVoice = aiResult.learned_brand_voice;
+          populateSettingsInputs();
+        }
+
+        const replyMap = {};
+        if (Array.isArray(aiResult.suggested_replies)) {
+          aiResult.suggested_replies.forEach(sr => {
+            if (sr.id) replyMap[sr.id] = sr.reply || '';
+          });
+        }
+        state.incomingComments = fetchedComments.map(c => ({
+          ...c,
+          suggestedReply: replyMap[c.id] || ''
+        }));
+
+        state.plan30Days = Array.isArray(aiResult.plan_30_days) ? aiResult.plan_30_days.slice(0, 30) : [];
+
+        saveState();
+        renderAccountAnalysis();
+        renderIncomingComments();
+        renderMediaBank();
+      renderPlan30Days();
+
+        if (autoExecute) {
+          if (!hasThreads) {
+            showToast('Analisa & rencana 30 hari selesai! Sambungkan Token Threads di Pengaturan agar bisa auto-publish langsung.', 'warning');
+            return true;
+          }
+          const newPost = (aiResult.new_post || '').trim();
+          if (newPost) {
+            await publishToThreadsAPI(newPost);
+          }
+          for (const c of state.incomingComments) {
+            if (c.suggestedReply && !c.replied) {
+              const ok = await publishToThreadsAPI(c.suggestedReply, c.id);
+              if (ok) c.replied = true;
+            }
+          }
+          saveState();
+          renderIncomingComments();
+          showToast('Autopilot selesai: akun dianalisa, post & balasan terkirim!', 'success');
+        } else {
+          showToast('Analisa akun, report auto-reply & rencana 30 hari selesai!', 'success');
+        }
+        return true;
+      } catch (err) {
+        if (err.message !== 'NO_GEMINI_KEY') {
+          showToast(`Gagal analisa/autopilot: ${err.message}`, 'error');
+        }
+        return false;
+      } finally {
+        analyzeBtn.disabled = false;
+        autopilotBtn.disabled = false;
+      }
+    }
+
+    function renderAccountAnalysis() {
+      const box = document.getElementById('accountAnalysisResult');
+      const applyBtn = document.getElementById('applyLearnedVoiceBtn');
+      const a = state.accountAnalysis;
+      if (!a) {
+        box.innerHTML = 'Masukkan Token Threads di <strong>Pengaturan</strong> atau klik <strong>Analisa &amp; Buat Report 30 Hari</strong> untuk melihat laporan gaya bahasa dan strategi akun Anda.';
+        applyBtn.classList.add('hidden');
+        return;
+      }
+      applyBtn.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="space-y-2.5">
+          <p class="text-zinc-700 leading-relaxed">${escapeHtml(a.summary)}</p>
+          ${a.topTopics.length ? `<div class="flex flex-wrap gap-1.5">${a.topTopics.map(t => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-medium">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-700">
+            <strong class="text-zinc-900">Persona Dipelajari:</strong> ${escapeHtml(a.learnedBrandVoice)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIncomingComments() {
+      const container = document.getElementById('incomingCommentsContainer');
+      const replyAllBtn = document.getElementById('replyAllDetectedBtn');
+      if (!state.incomingComments.length) {
+        container.innerHTML = `<p class="text-xs text-zinc-400 py-8 text-center">Belum ada komentar masuk yang terdeteksi.</p>`;
+        replyAllBtn.classList.add('hidden');
+        return;
+      }
+
+      const pendingCount = state.incomingComments.filter(c => !c.replied && c.suggestedReply).length;
+      replyAllBtn.classList.toggle('hidden', pendingCount === 0);
+
+      container.innerHTML = state.incomingComments.map(c => `
+        <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-indigo-700">@${escapeHtml(c.username)}</span>
+            <span class="px-2 py-0.5 rounded-md font-medium ${c.replied ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${c.replied ? 'Sudah Dibalas' : 'Siap Auto-Reply'}</span>
+          </div>
+          <p class="text-xs text-zinc-800">"${escapeHtml(c.text)}"</p>
+          <textarea data-comment-reply-edit="${escapeHtml(c.id)}" rows="2" class="w-full bg-white border border-zinc-200 rounded-lg p-2 text-xs text-zinc-900 focus:outline-none focus:border-emerald-500">${escapeHtml(c.suggestedReply)}</textarea>
+          <div class="flex items-center gap-2">
+            <button data-action="send-incoming-reply" data-id="${escapeHtml(c.id)}" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition disabled:opacity-50" ${c.replied ? 'disabled' : ''}>
+              ${c.replied ? 'Terkirim ✓' : 'Balas Sekarang (API)'}
+            </button>
+            <button data-action="copy-incoming-reply" data-id="${escapeHtml(c.id)}" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-700 text-[11px] font-medium transition">Salin</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPlan30Days() {
+      const container = document.getElementById('plan30DaysContainer');
+      const importBtn = document.getElementById('import30DaysToCalendarBtn');
+      if (!state.plan30Days || !state.plan30Days.length) {
+        container.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-zinc-400">Belum ada rencana 30 hari. Jalankan <strong>Analisa &amp; Buat Report 30 Hari</strong> di atas untuk membuatnya otomatis.</div>`;
+        importBtn.classList.add('hidden');
+        return;
+      }
+
+      const mediaList = state.productMedia || [];
+      importBtn.classList.remove('hidden');
+      container.innerHTML = state.plan30Days.map((item, idx) => {
+        const dayNum = item.day || (idx + 1);
+        const assignedMedia = mediaList.length ? mediaList[idx % mediaList.length] : null;
+        return `
+          <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between gap-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-zinc-900 text-white text-[10px] font-bold">Hari ke-${dayNum}</span>
+                ${assignedMedia ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-semibold truncate max-w-[140px]">${assignedMedia.type === 'VIDEO' ? '🎬' : '🖼️'} ${escapeHtml(assignedMedia.label)}</span>` : ''}
+              </div>
+              <p class="text-xs text-zinc-800 leading-relaxed">${escapeHtml(item.post_draft)}</p>
+            </div>
+            <div class="pt-2 border-t border-zinc-200 text-[11px] text-zinc-500">
+              <strong class="text-emerald-700">Target Komen:</strong> ${escapeHtml(item.comment_focus)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('import30DaysToCalendarBtn').addEventListener('click', () => {
+      if (!state.plan30Days || !state.plan30Days.length) return;
+      const base = new Date();
+      const mediaList = state.productMedia || [];
+      state.plan30Days.forEach((item, idx) => {
+        const d = new Date(base.getTime() + (idx + 1) * 86400000);
+        d.setHours(9, 0, 0, 0);
+        const assigned = mediaList.length ? mediaList[idx % mediaList.length] : null;
+        state.queue.push({
+          id: 'q30-' + Date.now() + '-' + idx,
+          text: item.post_draft,
+          url: '',
+          mediaType: assigned ? assigned.type : 'TEXT',
+          mediaUrl: assigned && assigned.url ? assigned.url : '',
+          mediaLabel: assigned ? assigned.label : '',
+          scheduledAt: d.toISOString(),
+          status: 'pending'
+        });
+      });
+      saveState();
+      renderCalendar();
+      renderQueue();
+      renderHome();
+      showToast(`${state.plan30Days.length} postingan + rotasi media berhasil dimasukkan ke Kalender Konten!`, 'success');
+    });
+
+    function updateAutopilotDraftCount() {
+      const txt = document.getElementById('autopilotDraftPost').value || '';
+      const el = document.getElementById('autopilotPostCount');
+      el.textContent = `${txt.length} / 500`;
+      el.className = `text-xs font-mono ${txt.length > 500 ? 'text-rose-600' : 'text-emerald-600'}`;
+    }
+
+    document.getElementById('autopilotDraftPost').addEventListener('input', updateAutopilotDraftCount);
+    document.getElementById('analyzeAccountBtn').addEventListener('click', () => runAccountAnalysis(false));
+    document.getElementById('runFullAutopilotBtn').addEventListener('click', () => runAccountAnalysis(true));
+
+    document.getElementById('applyLearnedVoiceBtn').addEventListener('click', () => {
+      if (state.accountAnalysis?.learnedBrandVoice) {
+        state.settings.brandVoice = state.accountAnalysis.learnedBrandVoice;
+        saveState();
+        populateSettingsInputs();
+        showToast('Brand Voice diperbarui sesuai gaya akun Threads Anda!', 'success');
+      }
+    });
+
+    document.getElementById('autopilotPublishPostBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('autopilotDraftPost').value.trim();
+      if (!txt) return showToast('Draft postingan masih kosong.', 'warning');
+      await publishToThreadsAPI(txt);
+    });
+
+    document.getElementById('autopilotIntentPostBtn').addEventListener('click', () => {
+      const txt = document.getElementById('autopilotDraftPost').value.trim();
+      if (!txt) return showToast('Draft postingan masih kosong.', 'warning');
+      openThreadsIntent(txt);
+    });
+
+    document.getElementById('autopilotSchedulePostBtn').addEventListener('click', () => {
+      const txt = document.getElementById('autopilotDraftPost').value.trim();
+      openScheduleModal(txt, '');
+    });
+
+    document.getElementById('replyAllDetectedBtn').addEventListener('click', async () => {
+      const hasThreads = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+      if (!hasThreads) {
+        return showToast('Sambungkan Token Threads di Pengaturan untuk membalas otomatis.', 'warning');
+      }
+      let sent = 0;
+      for (const c of state.incomingComments) {
+        if (!c.replied && c.suggestedReply && c.suggestedReply.trim()) {
+          const ok = await publishToThreadsAPI(c.suggestedReply.trim(), c.id);
+          if (ok) {
+            c.replied = true;
+            sent++;
+          }
+        }
+      }
+      saveState();
+      renderIncomingComments();
+      if (sent > 0) showToast(`${sent} komentar berhasil dibalas otomatis!`, 'success');
+    });
+
+    document.getElementById('toggleAutoCycleBtn').addEventListener('click', () => {
+      const btn = document.getElementById('toggleAutoCycleBtn');
+      if (autoCycleTimer) {
+        clearInterval(autoCycleTimer);
+        autoCycleTimer = null;
+        btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-emerald-600"></i><span>Aktifkan Autopilot Berkala</span>`;
+        if (window.lucide) lucide.createIcons();
+        showToast('Autopilot berkala dihentikan.', 'info');
+      } else {
+        const mins = parseInt(document.getElementById('autopilotIntervalSelect').value, 10) || 30;
+        autoCycleTimer = setInterval(() => runAccountAnalysis(true), mins * 60000);
+        btn.innerHTML = `<i data-lucide="square" class="w-3.5 h-3.5 text-rose-600"></i><span>Hentikan Autopilot (Aktif tiap ${mins}m)</span>`;
+        if (window.lucide) lucide.createIcons();
+        showToast(`Autopilot berkala aktif tiap ${mins} menit selama tab terbuka.`, 'success');
+      }
+    });
+
+    // ==============================
+    // History
+    // ==============================
+    function addHistory(type, text) {
+      state.history.unshift({
+        id: 'hist-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        text,
+        createdAt: new Date().toISOString()
+      });
+      if (state.history.length > 60) state.history = state.history.slice(0, 60);
+      saveState();
+      renderHistory();
+      if (state.activePage === 'beranda') renderHome();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyListContainer');
+      if (!state.history.length) {
+        container.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center text-sm text-zinc-500">Belum ada riwayat aktivitas.</div>`;
+        return;
+      }
+      container.innerHTML = state.history.map((item) => {
+        const dt = new Date(item.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        return `
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="space-y-1 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(item.type)}</span>
+                <span class="text-xs text-zinc-400">${escapeHtml(dt)}</span>
+              </div>
+              <p class="text-sm text-zinc-800 whitespace-pre-line">${escapeHtml(item.text)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button data-action="copy-history" data-id="${escapeHtml(item.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-zinc-700 transition">Salin</button>
+              <button data-action="repost-history" data-id="${escapeHtml(item.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">Post Ulang</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==============================
+    // Render Posts & Replies
+    // ==============================
+    function renderGeneratedPosts() {
+      const container = document.getElementById('generatedPostsContainer');
+      if (!state.generatedPosts.length) {
+        container.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center text-sm text-zinc-500">Masukkan topik di sebelah kiri lalu klik Generate untuk membuat postingan Threads.</div>`;
+        return;
+      }
+
+      const hasThreadsApi = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+
+      container.innerHTML = state.generatedPosts.map((post, idx) => {
+        const len = (post.text || '').length;
+        const lenColor = len > 500 ? 'text-rose-600' : len > 440 ? 'text-amber-600' : 'text-emerald-600';
+        return `
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-xs font-bold text-white">AI</div>
+                <div>
+                  <span class="text-xs font-semibold text-zinc-900">Post #${idx + 1}</span>
+                  <span class="text-[11px] text-zinc-500 block">Siap edit sebelum tayang</span>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-semibold ${lenColor}" id="char-count-${escapeHtml(post.id)}">${len} / 500</span>
+            </div>
+
+            <textarea data-post-edit="${escapeHtml(post.id)}" rows="4" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-sm text-zinc-900 leading-relaxed focus:outline-none focus:border-indigo-500 transition">${escapeHtml(post.text)}</textarea>
+            ${post.mediaLabel ? `<div class="text-[11px] px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 inline-flex items-center gap-1.5">${post.mediaType === 'VIDEO' ? '🎬' : '🖼️'} Lampiran Media: <strong>${escapeHtml(post.mediaLabel)}</strong></div>` : ''}
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button data-action="copy-post" data-id="${escapeHtml(post.id)}" type="button" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-zinc-800 inline-flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+              </button>
+              <button data-action="intent-post" data-id="${escapeHtml(post.id)}" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 1-Klik Post di Threads
+              </button>
+              <button data-action="schedule-post" data-id="${escapeHtml(post.id)}" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Jadwalkan
+              </button>
+              ${hasThreadsApi ? `
+                <button data-action="api-post" data-id="${escapeHtml(post.id)}" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Auto-Publish API
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderGeneratedReplies() {
+      const container = document.getElementById('generatedRepliesContainer');
+      if (!state.generatedReplies.length) {
+        container.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-8 text-center text-sm text-zinc-500">Tempel teks postingan Threads target di sebelah kiri untuk membuat 3 opsi komentar cerdas.</div>`;
+        return;
+      }
+
+      const hasThreadsApi = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+
+      container.innerHTML = state.generatedReplies.map((rep) => {
+        const len = (rep.text || '').length;
+        const lenColor = len > 500 ? 'text-rose-600' : 'text-emerald-600';
+        return `
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(rep.angle || 'Opsi Komentar')}</span>
+              <span class="text-xs font-mono font-semibold ${lenColor}" id="reply-count-${escapeHtml(rep.id)}">${len} / 500</span>
+            </div>
+
+            <textarea data-reply-edit="${escapeHtml(rep.id)}" rows="3" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-sm text-zinc-900 leading-relaxed focus:outline-none focus:border-emerald-500 transition">${escapeHtml(rep.text)}</textarea>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-action="copy-reply" data-id="${escapeHtml(rep.id)}" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-zinc-800 inline-flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Komentar
+              </button>
+              <button data-action="nimbrung-reply" data-id="${escapeHtml(rep.id)}" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Salin &amp; Buka Post Target
+              </button>
+              ${hasThreadsApi ? `
+                <button data-action="api-reply" data-id="${escapeHtml(rep.id)}" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim Auto-Reply (API)
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==============================
+    // Queue & Scheduler
+    // ==============================
+    function renderQueue() {
+      const container = document.getElementById('queueListContainer');
+      const labelEl = document.getElementById('selectedDateLabel');
+      const showAllBtn = document.getElementById('showAllQueueBtn');
+
+      let list = [...state.queue].sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
+      if (selectedDateFilter) {
+        list = list.filter(item => toLocalDateKey(new Date(item.scheduledAt)) === selectedDateFilter);
+        labelEl.textContent = `Jadwal Tanggal ${selectedDateFilter}`;
+        showAllBtn.classList.remove('hidden');
+      } else {
+        labelEl.textContent = 'Semua Antrean Jadwal';
+        showAllBtn.classList.add('hidden');
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-6 text-center text-xs text-zinc-500 shadow-sm">Belum ada postingan terjadwal${selectedDateFilter ? ' pada tanggal ini' : ''}. Klik "+ Tambah Jadwal" atau impor rencana 30 hari dari Studio.</div>`;
+        updateStatusBadges();
+        return;
+      }
+
+      const statusStyles = {
+        pending: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        due: 'bg-amber-50 text-amber-700 border-amber-200',
+        published: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        failed: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      const statusLabel = {
+        pending: 'Menunggu Jadwal',
+        due: 'Siap Tayang Sekarang',
+        published: 'Sudah Tayang',
+        failed: 'Gagal Auto-API'
+      };
+
+      container.innerHTML = list.map((item) => {
+        const dtStr = new Date(item.scheduledAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        return `
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${statusStyles[item.status] || statusStyles.pending}">${statusLabel[item.status] || item.status}</span>
+              <span class="text-xs text-zinc-500">${escapeHtml(dtStr)}</span>
+            </div>
+            <p class="text-sm text-zinc-800 whitespace-pre-line">${escapeHtml(item.text)}</p>
+            ${item.url ? `<p class="text-xs text-indigo-600 truncate">${escapeHtml(item.url)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-100">
+              <button data-action="queue-intent" data-id="${escapeHtml(item.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">Post di Threads</button>
+              <button data-action="queue-copy" data-id="${escapeHtml(item.id)}" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium transition">Salin</button>
+              <button data-action="queue-delete" data-id="${escapeHtml(item.id)}" type="button" class="ml-auto px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-rose-50 hover:text-rose-700 text-zinc-600 text-xs font-medium transition">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateStatusBadges();
+    }
+
+    let isCheckingQueue = false;
+    async function checkQueueDue() {
+      if (isCheckingQueue) return;
+      isCheckingQueue = true;
+      try {
+        const now = Date.now();
+        let changed = false;
+        const hasThreadsApi = Boolean(state.settings.threadsUserId && state.settings.threadsToken);
+
+        for (const item of state.queue) {
+          if (item.status === 'pending' && new Date(item.scheduledAt).getTime() <= now) {
+            if (hasThreadsApi) {
+              item.status = 'publishing';
+              saveState();
+              const ok = await publishToThreadsAPI(item.text, '', item.mediaType || 'TEXT', item.mediaUrl || '');
+              item.status = ok ? 'published' : 'failed';
+              if (ok) item.publishedAt = new Date().toISOString();
+              changed = true;
+            } else {
+              item.status = 'due';
+              dueQueueItemId = item.id;
+              document.getElementById('dueBannerText').textContent = item.text;
+              document.getElementById('dueBanner').classList.remove('hidden');
+              changed = true;
+              showToast('Ada postingan terjadwal yang sudah waktunya tayang!', 'warning');
+            }
+          }
+        }
+        if (changed) {
+          saveState();
+          renderCalendar();
+          renderQueue();
+          if (typeof renderHome === 'function') renderHome();
+        }
+      } finally {
+        isCheckingQueue = false;
+      }
+    }
+
+    // ==============================
+    // Schedule Modal Helpers
+    // ==============================
+    function openScheduleModal(text = '', url = '', dateKey = '') {
+      document.getElementById('scheduleTextInput').value = text;
+      document.getElementById('scheduleUrlInput').value = url;
+      let targetDate = new Date(Date.now() + 30 * 60000);
+      if (dateKey) {
+        targetDate = new Date(`${dateKey}T09:00:00`);
+      }
+      const localIso = new Date(targetDate.getTime() - targetDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('scheduleTimeInput').value = localIso;
+      const modal = document.getElementById('scheduleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScheduleModal() {
+      const modal = document.getElementById('scheduleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('closeScheduleModalBtn').addEventListener('click', closeScheduleModal);
+    document.getElementById('cancelScheduleBtn').addEventListener('click', closeScheduleModal);
+    document.getElementById('addManualQueueBtn').addEventListener('click', () => openScheduleModal('', '', selectedDateFilter || ''));
+
+    document.getElementById('saveScheduleBtn').addEventListener('click', () => {
+      const text = document.getElementById('scheduleTextInput').value.trim();
+      const url = document.getElementById('scheduleUrlInput').value.trim();
+      const scheduledAt = document.getElementById('scheduleTimeInput').value;
+      if (!text) {
+        showToast('Isi postingan tidak boleh kosong.', 'error');
+        return;
+      }
+      if (!scheduledAt) {
+        showToast('Pilih tanggal & jam tayang.', 'error');
+        return;
+      }
+      state.queue.push({
+        id: 'q-' + Date.now(),
+        text,
+        url,
+        scheduledAt: new Date(scheduledAt).toISOString(),
+        status: 'pending'
+      });
+      saveState();
+      renderCalendar();
+      renderQueue();
+      if (state.activePage === 'beranda') renderHome();
+      closeScheduleModal();
+      showToast('Postingan berhasil dijadwalkan di Kalender Konten!', 'success');
+    });
+
+    // ==============================
+    // Studio Generators
+    // ==============================
+    document.getElementById('fillSampleTopicBtn').addEventListener('click', () => {
+      document.getElementById('postTopic').value = 'Kenapa produk digital seperti template Notion & e-book lebih gampang dijual di Threads dibanding hard-selling langsung? Bagikan pengalaman & tips soft-selling.';
+    });
+
+    document.getElementById('generatePostBtn').addEventListener('click', async () => {
+      const topic = document.getElementById('postTopic').value.trim();
+      if (!topic) {
+        showToast('Tulis topik atau ide postingan terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const format = document.getElementById('postFormat').value;
+      const tone = document.getElementById('postTone').value;
+      const lang = document.getElementById('postLang').value;
+      const link = document.getElementById('postLink').value.trim();
+      const optHook = document.getElementById('optHook').checked;
+      const optCta = document.getElementById('optCta').checked;
+      const optEmoji = document.getElementById('optEmoji').checked;
+
+      const count = format === 'thread5' ? 5 : format === 'thread3' ? 3 : 1;
+      const btn = document.getElementById('generatePostBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Sedang menulis dengan Gemini...</span>`;
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        const prompt = `Kamu adalah social media strategist ahli platform Meta Threads.
+Persona akun: ${state.settings.brandVoice || 'Natural & relatable'}.
+Tugas: Buat ${count} postingan Threads yang saling terhubung (jika >1, jadikan thread berantai yang mengalir).
+Topik: ${topic}
+Gaya bahasa: ${tone}
+Bahasa: ${lang}
+Aturan wajib:
+- Setiap post WAJIB maksimal 480 karakter (batas Threads adalah 500 karakter).
+- ${optHook ? 'Gunakan kalimat pembuka (hook) yang memancing rasa ingin tahu.' : 'Langsung ke inti pesan.'}
+- ${optCta ? 'Akhiri dengan pertanyaan ringan atau CTA yang memancing komentar.' : 'Akhiri dengan pernyataan kuat.'}
+- ${optEmoji ? 'Gunakan 1-2 emoji yang relevan secara natural.' : 'Jangan gunakan emoji.'}
+- Jangan gunakan markdown (**bold** atau # heading) karena Threads tidak mendukung markdown.
+
+Kembalikan HANYA JSON valid dengan format:
+{"posts": ["teks post 1", "teks post 2", ...]}`;
+
+        const result = await callGemini(prompt);
+        const postsArr = Array.isArray(result.posts) ? result.posts : [];
+        if (!postsArr.length) throw new Error('Format respons AI tidak sesuai.');
+
+        const selectedMediaId = document.getElementById('postMediaSelect').value;
+        const selectedMedia = (state.productMedia || []).find(m => m.id === selectedMediaId);
+        state.generatedPosts = postsArr.map((txt, i) => ({
+          id: 'post-' + Date.now() + '-' + i,
+          text: String(txt).trim(),
+          url: i === postsArr.length - 1 ? link : '',
+          mediaId: i === 0 && selectedMedia ? selectedMedia.id : '',
+          mediaType: i === 0 && selectedMedia ? selectedMedia.type : 'TEXT',
+          mediaUrl: i === 0 && selectedMedia ? selectedMedia.url : '',
+          mediaLabel: i === 0 && selectedMedia ? selectedMedia.label : ''
+        }));
+        saveState();
+        renderGeneratedPosts();
+        document.getElementById('postResultMeta').textContent = `${state.generatedPosts.length} post baru dibuat`;
+        showToast('Postingan Threads berhasil dibuat!', 'success');
+      } catch (err) {
+        if (err.message !== 'NO_GEMINI_KEY') {
+          showToast(`Error Gemini: ${err.message}`, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate Postingan dengan Gemini</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    document.getElementById('fillSampleReplyBtn').addEventListener('click', () => {
+      document.getElementById('targetPostText').value = 'Capek banget kerja 9 to 5 tapi akhir bulan tabungan selalu habis. Ada yang punya ide side hustle modal kecil yang realistis buat pemula?';
+    });
+
+    document.getElementById('generateReplyBtn').addEventListener('click', async () => {
+      const targetText = document.getElementById('targetPostText').value.trim();
+      if (!targetText) {
+        showToast('Tempel teks postingan target terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const style = document.getElementById('replyStyle').value;
+      const context = document.getElementById('replyContext').value.trim();
+      const btn = document.getElementById('generateReplyBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Membuat opsi komentar...</span>`;
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        const prompt = `Kamu adalah pengguna aktif Threads yang jago membangun interaksi organik.
+Persona: ${state.settings.brandVoice || 'Ramah, natural, tidak kaku'}.
+Postingan yang ingin dikomentari:
+"${targetText}"
+
+Gaya komentar utama: ${style}
+Konteks tambahan dari saya: ${context || 'Tidak ada'}
+
+Tugas: Buat 3 variasi komentar Threads yang berbeda sudut pandangnya, terdengar seperti manusia asli (bukan bot), maksimal 450 karakter per komentar, tanpa markdown.
+
+Kembalikan HANYA JSON valid dengan format:
+{"replies": [{"angle": "Nama Gaya Singkat", "text": "isi komentar"}, ...]}`;
+
+        const result = await callGemini(prompt);
+        const reps = Array.isArray(result.replies) ? result.replies : [];
+        if (!reps.length) throw new Error('Format respons komentar tidak sesuai.');
+
+        state.generatedReplies = reps.map((r, i) => ({
+          id: 'rep-' + Date.now() + '-' + i,
+          angle: r.angle || `Opsi ${i + 1}`,
+          text: String(r.text || '').trim()
+        }));
+        saveState();
+        renderGeneratedReplies();
+        showToast('3 opsi komentar siap pakai berhasil dibuat!', 'success');
+      } catch (err) {
+        if (err.message !== 'NO_GEMINI_KEY') {
+          showToast(`Error Gemini: ${err.message}`, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Buat 3 Opsi Komentar (Gemini)</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    // ==============================
+    // Delegated Click & Input Handlers
+    // ==============================
+    document.addEventListener('input', (e) => {
+      const postId = e.target.dataset.postEdit;
+      if (postId) {
+        const post = state.generatedPosts.find(p => p.id === postId);
+        if (post) {
+          post.text = e.target.value;
+          saveState();
+          const counter = document.getElementById(`char-count-${postId}`);
+          if (counter) {
+            const len = post.text.length;
+            counter.textContent = `${len} / 500`;
+            counter.className = `text-xs font-mono font-semibold ${len > 500 ? 'text-rose-600' : len > 440 ? 'text-amber-600' : 'text-emerald-600'}`;
+          }
+        }
+      }
+
+      const repId = e.target.dataset.replyEdit;
+      if (repId) {
+        const rep = state.generatedReplies.find(r => r.id === repId);
+        if (rep) {
+          rep.text = e.target.value;
+          saveState();
+          const counter = document.getElementById(`reply-count-${repId}`);
+          if (counter) {
+            const len = rep.text.length;
+            counter.textContent = `${len} / 500`;
+            counter.className = `text-xs font-mono font-semibold ${len > 500 ? 'text-rose-600' : 'text-emerald-600'}`;
+          }
+        }
+      }
+
+      const commentId = e.target.dataset.commentReplyEdit;
+      if (commentId) {
+        const c = state.incomingComments.find(x => x.id === commentId);
+        if (c) {
+          c.suggestedReply = e.target.value;
+          saveState();
+        }
+      }
+
+      if (e.target.id === 'geminiKeyInput') {
+        const val = e.target.value.trim();
+        const hint = document.getElementById('geminiFormatHint');
+        if (!val) {
+          hint.textContent = 'Format valid diawali AIza... dan disimpan hanya di browser Anda.';
+          hint.className = 'text-[11px] text-zinc-500 mt-1';
+        } else if (!val.startsWith('AIza') || val.length < 30) {
+          hint.textContent = 'Format terlihat tidak standar (biasanya diawali AIza... sekitar 39 karakter).';
+          hint.className = 'text-[11px] text-amber-600 mt-1';
+        } else {
+          hint.textContent = 'Format API Key terlihat valid. Klik "Validasi & Test Gemini".';
+          hint.className = 'text-[11px] text-emerald-600 mt-1';
+        }
+      }
+    });
+
+    document.addEventListener('click', async (e) => {
+      const navBtn = e.target.closest('.nav-btn');
+      if (navBtn) {
+        switchPage(navBtn.dataset.nav);
+        return;
+      }
+
+      const gotoBtn = e.target.closest('[data-goto]');
+      if (gotoBtn) {
+        switchPage(gotoBtn.dataset.goto);
+        return;
+      }
+
+      const studioTabBtn = e.target.closest('.studio-tab-btn');
+      if (studioTabBtn) {
+        switchStudioTab(studioTabBtn.dataset.studioTab);
+        return;
+      }
+
+      const calDateBtn = e.target.closest('[data-cal-date]');
+      if (calDateBtn) {
+        const clickedDate = calDateBtn.dataset.calDate;
+        selectedDateFilter = selectedDateFilter === clickedDate ? null : clickedDate;
+        renderCalendar();
+        renderQueue();
+        return;
+      }
+
+      const actionBtn = e.target.closest('[data-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.dataset.action;
+      const id = actionBtn.dataset.id;
+
+      if (action === 'copy-post') {
+        const post = state.generatedPosts.find(p => p.id === id);
+        if (post) {
+          const full = post.url ? `${post.text}\n\n${post.url}` : post.text;
+          copyText(full);
+          addHistory('Salin Post', full);
+        }
+      } else if (action === 'intent-post') {
+        const post = state.generatedPosts.find(p => p.id === id);
+        if (post) openThreadsIntent(post.text, post.url);
+      } else if (action === 'schedule-post') {
+        const post = state.generatedPosts.find(p => p.id === id);
+        if (post) openScheduleModal(post.text, post.url || '');
+      } else if (action === 'api-post') {
+        const post = state.generatedPosts.find(p => p.id === id);
+        if (post) {
+          actionBtn.disabled = true;
+          await publishToThreadsAPI(post.url ? `${post.text}\n\n${post.url}` : post.text, '', post.mediaType || 'TEXT', post.mediaUrl || '');
+          actionBtn.disabled = false;
+        }
+      } else if (action === 'delete-media') {
+        state.productMedia = (state.productMedia || []).filter(m => m.id !== id);
+        saveState();
+        renderMediaBank();
+        renderPlan30Days();
+        showToast('Media dihapus dari Bank Produk.', 'info');
+      } else if (action === 'copy-reply') {
+        const rep = state.generatedReplies.find(r => r.id === id);
+        if (rep) {
+          copyText(rep.text);
+          addHistory('Salin Komentar', rep.text);
+        }
+      } else if (action === 'nimbrung-reply') {
+        const rep = state.generatedReplies.find(r => r.id === id);
+        const targetUrl = document.getElementById('targetPostUrl').value.trim();
+        if (rep) {
+          await copyText(rep.text);
+          addHistory('Nimbrung Komentar', rep.text);
+          if (targetUrl) {
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            showToast('Komentar disalin! Tinggal tempel (Paste) di kolom komentar Threads.', 'success');
+          } else {
+            showToast('Komentar disalin! Isi Link Postingan Target agar otomatis terbuka.', 'info');
+          }
+        }
+      } else if (action === 'pick-discovery') {
+        const found = (window.__discoveryCache || []).find(item => item.id === id);
+        if (found) {
+          document.getElementById('targetPostText').value = found.text || '';
+          document.getElementById('targetPostId').value = found.id || '';
+          document.getElementById('targetPostUrl').value = found.permalink || '';
+          showToast(`Postingan @${found.username || 'akun'} dipilih! Klik Buat 3 Opsi Komentar.`, 'success');
+          document.getElementById('targetPostText').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else if (action === 'api-reply') {
+        const rep = state.generatedReplies.find(r => r.id === id);
+        const replyToId = document.getElementById('targetPostId').value.trim();
+        if (!replyToId) {
+          showToast('Masukkan Post ID Target terlebih dahulu untuk Auto-Reply API.', 'warning');
+          return;
+        }
+        if (rep) {
+          actionBtn.disabled = true;
+          await publishToThreadsAPI(rep.text, replyToId);
+          actionBtn.disabled = false;
+        }
+      } else if (action === 'send-incoming-reply') {
+        const c = state.incomingComments.find(x => x.id === id);
+        if (c && c.suggestedReply && !c.replied) {
+          actionBtn.disabled = true;
+          const ok = await publishToThreadsAPI(c.suggestedReply.trim(), c.id);
+          if (ok) {
+            c.replied = true;
+            saveState();
+            renderIncomingComments();
+          } else {
+            actionBtn.disabled = false;
+          }
+        }
+      } else if (action === 'copy-incoming-reply') {
+        const c = state.incomingComments.find(x => x.id === id);
+        if (c && c.suggestedReply) copyText(c.suggestedReply);
+      } else if (action === 'queue-intent') {
+        const item = state.queue.find(q => q.id === id);
+        if (item) {
+          openThreadsIntent(item.text, item.url);
+          item.status = 'published';
+          saveState();
+          renderCalendar();
+          renderQueue();
+        }
+      } else if (action === 'queue-copy') {
+        const item = state.queue.find(q => q.id === id);
+        if (item) copyText(item.text);
+      } else if (action === 'queue-delete') {
+        state.queue = state.queue.filter(q => q.id !== id);
+        saveState();
+        renderCalendar();
+        renderQueue();
+        showToast('Jadwal dihapus.', 'info');
+      } else if (action === 'copy-history') {
+        const item = state.history.find(h => h.id === id);
+        if (item) copyText(item.text);
+      } else if (action === 'repost-history') {
+        const item = state.history.find(h => h.id === id);
+        if (item) openThreadsIntent(item.text);
+      }
+    });
+
+    // ==============================
+    // Settings & Validation Handlers
+    // ==============================
+    function populateSettingsInputs() {
+      document.getElementById('geminiKeyInput').value = state.settings.geminiKey || '';
+      document.getElementById('geminiModelSelect').value = state.settings.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('brandVoiceInput').value = state.settings.brandVoice || '';
+      document.getElementById('threadsUserIdInput').value = state.settings.threadsUserId || '';
+      document.getElementById('threadsTokenInput').value = state.settings.threadsToken || '';
+    }
+
+    document.getElementById('toggleGeminiKeyBtn').addEventListener('click', () => {
+      const inp = document.getElementById('geminiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('toggleThreadsTokenBtn').addEventListener('click', () => {
+      const inp = document.getElementById('threadsTokenInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('saveGeminiSettingsBtn').addEventListener('click', () => {
+      const newKey = document.getElementById('geminiKeyInput').value.trim();
+      if (newKey !== state.settings.geminiKey) {
+        state.settings.geminiValidated = false;
+        state.settings.geminiValidatedAt = '';
+      }
+      state.settings.geminiKey = newKey;
+      state.settings.geminiModel = document.getElementById('geminiModelSelect').value;
+      state.settings.brandVoice = document.getElementById('brandVoiceInput').value.trim();
+      saveState();
+      updateStatusBadges();
+      showToast('Pengaturan Gemini disimpan!', 'success');
+    });
+
+    document.getElementById('testGeminiBtn').addEventListener('click', async () => {
+      const newKey = document.getElementById('geminiKeyInput').value.trim();
+      if (!newKey) {
+        showToast('Masukkan Gemini API Key terlebih dahulu.', 'warning');
+        return;
+      }
+      state.settings.geminiKey = newKey;
+      state.settings.geminiModel = document.getElementById('geminiModelSelect').value;
+      saveState();
+
+      const btn = document.getElementById('testGeminiBtn');
+      btn.disabled = true;
+      try {
+        const res = await callGemini('Balas dengan JSON {"status":"ok"} saja.');
+        if (res && res.status) {
+          state.settings.geminiValidated = true;
+          state.settings.geminiValidatedAt = new Date().toISOString();
+          saveState();
+          updateStatusBadges();
+          showToast('Validasi berhasil! Gemini API aktif & siap digunakan.', 'success');
+          if (state.settings.threadsToken && state.settings.threadsUserId) {
+            if (!state.accountAnalysis) {
+              await runAccountAnalysis(false);
+            }
+            if (window.__apAutoActivate) {
+              await window.__apAutoActivate(true);
+            }
+          }
+        }
+      } catch (err) {
+        state.settings.geminiValidated = false;
+        saveState();
+        updateStatusBadges();
+        if (err.message !== 'NO_GEMINI_KEY') {
+          showToast(`Validasi gagal: ${err.message}`, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function validateAndAnalyzeThreads(tokenInput) {
+      const res = await fetch(`https://graph.threads.net/v1.0/me?fields=id,username&access_token=${encodeURIComponent(tokenInput)}`);
+      const data = await res.json();
+      if (!res.ok || !data.id) throw new Error(data?.error?.message || 'Token tidak valid');
+
+      document.getElementById('threadsUserIdInput').value = data.id;
+      state.settings.threadsUserId = data.id;
+      state.settings.threadsToken = tokenInput;
+      state.settings.threadsUsername = data.username || '';
+      state.settings.threadsValidated = true;
+      saveState();
+      updateStatusBadges();
+      renderGeneratedPosts();
+      renderGeneratedReplies();
+      showToast(`Akun Threads @${data.username || data.id} terhubung! Menjalankan analisa otomatis...`, 'success');
+
+      if ((state.settings.geminiKey || '').trim()) {
+        await runAccountAnalysis(false);
+        if (window.__apAutoActivate) {
+          await window.__apAutoActivate(true);
+        }
+      } else {
+        showToast('Akun Threads terhubung! Isi Gemini API Key terlebih dahulu untuk menjalankan analisa otomatis.', 'warning');
+      }
+    }
+
+    document.getElementById('saveThreadsSettingsBtn').addEventListener('click', async () => {
+      const token = document.getElementById('threadsTokenInput').value.trim();
+      const userId = document.getElementById('threadsUserIdInput').value.trim();
+      if (!token) {
+        showToast('Masukkan Threads Access Token terlebih dahulu.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('saveThreadsSettingsBtn');
+      btn.disabled = true;
+      try {
+        await validateAndAnalyzeThreads(token);
+      } catch (err) {
+        state.settings.threadsUserId = userId;
+        state.settings.threadsToken = token;
+        state.settings.threadsValidated = false;
+        saveState();
+        updateStatusBadges();
+        showToast(`Token disimpan, namun validasi gagal: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('testThreadsBtn').addEventListener('click', async () => {
+      const token = document.getElementById('threadsTokenInput').value.trim();
+      if (!token) {
+        showToast('Isi Threads Access Token terlebih dahulu.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('testThreadsBtn');
+      btn.disabled = true;
+      try {
+        await validateAndAnalyzeThreads(token);
+      } catch (err) {
+        state.settings.threadsValidated = false;
+        saveState();
+        updateStatusBadges();
+        showToast(`Validasi Threads gagal: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('clearThreadsBtn').addEventListener('click', async () => {
+      const ok = await showConfirm('Putuskan Token Threads?', 'Aplikasi akan kembali ke Mode 1-Klik Intent (hanya menggunakan Gemini API).');
+      if (!ok) return;
+      state.settings.threadsUserId = '';
+      state.settings.threadsToken = '';
+      state.settings.threadsUsername = '';
+      state.settings.threadsValidated = false;
+      populateSettingsInputs();
+      saveState();
+      updateStatusBadges();
+      renderGeneratedPosts();
+      renderGeneratedReplies();
+      showToast('Token Threads dihapus.', 'info');
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+      const ok = await showConfirm('Hapus Semua Riwayat?', 'Semua catatan riwayat post dan komentar akan dihapus permanen dari browser ini.');
+      if (!ok) return;
+      state.history = [];
+      saveState();
+      renderHistory();
+      showToast('Riwayat dibersihkan.', 'info');
+    });
+
+    document.getElementById('geminiStatusBadge').addEventListener('click', () => switchPage('pengaturan'));
+    document.getElementById('threadsStatusBadge').addEventListener('click', () => switchPage('pengaturan'));
+    document.getElementById('mobileQuickStudioBtn').addEventListener('click', () => switchPage('studio'));
+    document.getElementById('homeOpenAutopilotBtn').addEventListener('click', () => {
+      switchPage('studio');
+      switchStudioTab('autopilot');
+    });
+    document.getElementById('homeOpenHistoryBtn').addEventListener('click', () => {
+      switchPage('studio');
+      switchStudioTab('history');
+    });
+
+    document.getElementById('dismissInfoBtn').addEventListener('click', () => {
+      state.infoDismissed = true;
+      saveState();
+      document.getElementById('modeInfoBanner').classList.add('hidden');
+    });
+
+    document.getElementById('duePublishNowBtn').addEventListener('click', () => {
+      const item = state.queue.find(q => q.id === dueQueueItemId);
+      if (item) {
+        openThreadsIntent(item.text, item.url);
+        item.status = 'published';
+        saveState();
+        renderCalendar();
+        renderQueue();
+      }
+      document.getElementById('dueBanner').classList.add('hidden');
+    });
+
+    document.getElementById('dueDismissBtn').addEventListener('click', () => {
+      document.getElementById('dueBanner').classList.add('hidden');
+    });
+
+    // ==============================
+    // Discovery: Cari Post Rame & Akun Besar
+    // ==============================
+    window.__discoveryCache = [];
+
+    document.getElementById('searchThreadsWebBtn').addEventListener('click', () => {
+      const q = document.getElementById('discoveryKeywordInput').value.trim();
+      const url = q
+        ? `https://www.threads.net/search?q=${encodeURIComponent(q)}&serp_type=default`
+        : 'https://www.threads.net/';
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('searchPublicThreadsBtn').addEventListener('click', async () => {
+      const q = document.getElementById('discoveryKeywordInput').value.trim();
+      if (!q) {
+        showToast('Masukkan kata kunci atau topik terlebih dahulu.', 'warning');
+        return;
+      }
+      const token = (state.settings.threadsToken || '').trim();
+      if (!token) {
+        showToast('Token Threads belum diisi. Gunakan tombol "Cari di Threads Web" atau isi token di Pengaturan.', 'warning');
+        return;
+      }
+      const searchType = document.getElementById('discoverySearchType').value;
+      const btn = document.getElementById('searchPublicThreadsBtn');
+      const box = document.getElementById('discoveryResultsContainer');
+      btn.disabled = true;
+
+      try {
+        const url = `https://graph.threads.net/v1.0/keyword_search?q=${encodeURIComponent(q)}&search_type=${encodeURIComponent(searchType)}&limit=10&fields=id,text,media_type,permalink,timestamp,username,has_replies&access_token=${encodeURIComponent(token)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || 'Gagal mencari postingan via Threads API.');
+        }
+        const items = Array.isArray(data.data) ? data.data.filter(x => x.text) : [];
+        window.__discoveryCache = items;
+        box.classList.remove('hidden');
+
+        if (!items.length) {
+          box.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">Tidak ada hasil publik dari API (tanpa izin <code class="text-zinc-900">threads_keyword_search</code> yang lolos App Review Meta, API hanya mencari postingan akun sendiri). Gunakan tombol <strong>Cari di Threads Web</strong> untuk melihat postingan viral secara langsung.</div>`;
+          return;
+        }
+
+        box.innerHTML = items.map(item => `
+          <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-amber-700">@${escapeHtml(item.username || 'threads_user')}</span>
+                <span class="text-zinc-500">${item.has_replies ? 'Ramai Komentar' : 'Publik'}</span>
+              </div>
+              <p class="text-xs text-zinc-800 line-clamp-3">${escapeHtml(item.text)}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button data-action="pick-discovery" data-id="${escapeHtml(item.id)}" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">Pilih &amp; Buat Komentar</button>
+              ${item.permalink ? `<a href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-700 text-[11px] font-medium transition">Buka Post</a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">Error API: ${escapeHtml(err.message)}. Gunakan tombol <strong>Cari di Threads Web</strong> untuk mencari postingan viral tanpa App Review Meta.</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+
+    // ==============================
+    // Bank Media Produk (5-6 Video / Foto)
+    // ==============================
+    window.__localMediaBlobs = {};
+
+    function renderMediaBank() {
+      const grid = document.getElementById('mediaBankGrid');
+      const badge = document.getElementById('mediaBankCountBadge');
+      const selectEl = document.getElementById('postMediaSelect');
+      const list = state.productMedia || [];
+
+      badge.textContent = `${list.length} Media`;
+
+      if (selectEl) {
+        const prevVal = selectEl.value;
+        selectEl.innerHTML = `<option value="">Tanpa Media (Teks Saja)</option>` + list.map(m =>
+          `<option value="${escapeHtml(m.id)}">${m.type === 'VIDEO' ? '🎬' : '🖼️'} ${escapeHtml(m.label)} ${m.url ? '(API Ready)' : '(Lokal)'}</option>`
+        ).join('');
+        selectEl.value = prevVal;
+      }
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-5 text-center text-xs text-zinc-400 border border-dashed border-zinc-200 rounded-xl">Belum ada video/foto produk. Tambahkan 5–6 video/foto di atas untuk rotasi 30 hari.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((m, idx) => {
+        const previewSrc = m.url || window.__localMediaBlobs[m.id] || '';
+        const isPublic = Boolean(m.url && /^https?:\/\//i.test(m.url));
+        return `
+          <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-zinc-900 truncate">#${idx + 1} ${escapeHtml(m.label)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isPublic ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPublic ? 'URL API Ready' : 'Lokal'}</span>
+            </div>
+            ${previewSrc ? (
+              m.type === 'VIDEO'
+                ? `<video src="${escapeHtml(previewSrc)}" controls class="w-full h-32 object-cover rounded-lg bg-zinc-900"></video>`
+                : `<img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(m.label)}" class="w-full h-32 object-cover rounded-lg bg-zinc-100" />`
+            ) : `<div class="w-full h-20 rounded-lg bg-zinc-100 flex items-center justify-center text-[11px] text-zinc-400">File lokal (pilih ulang jika reload)</div>`}
+            <div class="flex items-center justify-between text-[11px] text-zinc-500">
+              <span>${m.type === 'VIDEO' ? 'Video' : 'Foto'}</span>
+              <button data-action="delete-media" data-id="${escapeHtml(m.id)}" type="button" class="text-rose-600 hover:text-rose-700 font-medium">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('addMediaUrlBtn').addEventListener('click', () => {
+      const label = document.getElementById('mediaLabelInput').value.trim() || `Media Produk ${(state.productMedia || []).length + 1}`;
+      const type = document.getElementById('mediaTypeSelect').value;
+      const url = document.getElementById('mediaUrlInput').value.trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        showToast('Masukkan URL publik https://... yang valid (atau gunakan Upload File Lokal).', 'warning');
+        return;
+      }
+      state.productMedia = state.productMedia || [];
+      state.productMedia.push({
+        id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        label,
+        type,
+        url
+      });
+      document.getElementById('mediaLabelInput').value = '';
+      document.getElementById('mediaUrlInput').value = '';
+      saveState();
+      renderMediaBank();
+      renderPlan30Days();
+      showToast('Media produk ditambahkan & siap dirotasi 30 hari!', 'success');
+    });
+
+    document.getElementById('mediaLocalFileInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      state.productMedia = state.productMedia || [];
+      files.forEach((file, i) => {
+        const id = 'med-loc-' + Date.now() + '-' + i;
+        const type = file.type.startsWith('video/') ? 'VIDEO' : 'IMAGE';
+        window.__localMediaBlobs[id] = URL.createObjectURL(file);
+        state.productMedia.push({
+          id,
+          label: file.name.replace(/\.[^/.]+$/, ''),
+          type,
+          url: ''
+        });
+      });
+      e.target.value = '';
+      saveState();
+      renderMediaBank();
+      renderPlan30Days();
+      showToast(`${files.length} file lokal ditambahkan ke Bank Media Produk!`, 'success');
+    });
+
+    // ==============================
+    // Init
+    // ==============================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (state.infoDismissed) {
+        document.getElementById('modeInfoBanner').classList.add('hidden');
+      }
+      populateSettingsInputs();
+      updateStatusBadges();
+      switchPage(state.activePage || 'beranda');
+      switchStudioTab(state.activeStudioTab || 'autopilot');
+      renderAccountAnalysis();
+      renderIncomingComments();
+      renderPlan30Days();
+      renderGeneratedPosts();
+      renderGeneratedReplies();
+      renderCalendar();
+      renderQueue();
+      renderHistory();
+      renderHome();
+      if (window.lucide) lucide.createIcons();
+
+      setInterval(checkQueueDue, 15000);
+      checkQueueDue();
+    });
+  </script>
+
+<script>
+(function(){
+  function upd(){
+    var s=state.settings||{};
+    var d={gemini:(s.geminiKey||'').trim().length>10,threads:!!(s.threadsUserId&&s.threadsToken),post:(state.history||[]).length>0};
+    document.querySelectorAll('[data-ob]').forEach(function(el){
+      var k=el.dataset.ob,done=d[k];el.classList.toggle('done',done);
+      var dot=el.querySelector('.ob-dot');dot.textContent=done?'\u2713':({gemini:'1',threads:'2',post:'3'})[k];
+    });
+  }
+  var rh=renderHome;renderHome=function(){rh.apply(this,arguments);upd();};
+  var us=updateStatusBadges;updateStatusBadges=function(){us.apply(this,arguments);upd();};
+  upd();
+})();
+</script>
+
+<script>
+(function(){
+  var icons={beranda:'home',kalender:'calendar-days',studio:'sparkles',pengaturan:'settings'};
+  Object.keys(icons).forEach(function(k){
+    var h2=document.querySelector('#page-'+k+' h2'); if(!h2) return;
+    var box=h2.parentElement; box.classList.add('ph');
+    var t=document.createElement('div'); t.className='ph-tile'; t.innerHTML='<i data-lucide="'+icons[k]+'"></i>';
+    box.insertBefore(t,h2);
+  });
+  var ti={autopilot:'bar-chart-3',post:'pen-square',reply:'messages-square',history:'history'};
+  document.querySelectorAll('.studio-tab-btn').forEach(function(b){
+    var i=document.createElement('i'); i.setAttribute('data-lucide',ti[b.dataset.studioTab]||'circle'); b.prepend(i);
+  });
+  function acc(anchorId,closed){
+    var a=document.getElementById(anchorId); if(!a) return;
+    var card=a.closest('.rounded-2xl'); if(!card) return;
+    var head=card.firstElementChild, rest=Array.prototype.slice.call(card.children,1);
+    var body=document.createElement('div'); body.className='acc-body';
+    rest.forEach(function(n){body.appendChild(n)}); card.appendChild(body);
+    head.classList.add('acc-head'); card.classList.toggle('acc-closed',closed);
+    var c=document.createElement('i'); c.setAttribute('data-lucide','chevron-down'); c.className='acc-chev w-5 h-5 shrink-0 text-zinc-400';
+    head.appendChild(c);
+    head.addEventListener('click',function(e){ if(e.target.closest('button,a,input,select')) return; card.classList.toggle('acc-closed'); });
+  }
+  acc('mediaBankCountBadge',true);
+  var rh=renderHome; renderHome=function(){rh.apply(this,arguments);prog();};
+  function prog(){
+    var n=document.querySelectorAll('.ob-step.done').length, el=document.getElementById('obProgress');
+    if(el) el.textContent=n+' dari 3 selesai';
+  }
+  var us=updateStatusBadges; updateStatusBadges=function(){us.apply(this,arguments);prog();};
+  if(window.lucide) lucide.createIcons(); prog();
+})();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var D=[19,12,7], enc=encodeURIComponent, busy=false;
+  state.auto=Object.assign({enabled:false,userDisabled:false,perDay:2,horizon:7,requireApproval:true,autoReply:true,hours:null,src:'default',note:'',lastLearn:0,lastReply:0,lastReportAt:0,failAt:0,usedPlan:[],planStamp:'',replied:[],repliesSent:0,seen:[],log:[],mediaIdx:0},state.auto||{});
+  var A=function(){return state.auto};
+  var $=function(i){return document.getElementById(i)};
+  var hasApi=function(){return !!(state.settings.threadsUserId&&state.settings.threadsToken)};
+  var hasKey=function(){return (state.settings.geminiKey||'').trim().length>10};
+  function log(kind,msg){A().log.unshift({t:Date.now(),kind:kind,msg:msg});A().log=A().log.slice(0,60)}
+  function hh(n){return String(n).padStart(2,'0')+'.00'}
+  function sameDay(a,b){return a.toDateString()===b.toDateString()}
+
+  async function learn(){
+    if(!hasApi()) return;
+    var token=state.settings.threadsToken;
+    try{
+      var r=await fetch('https://graph.threads.net/v1.0/me/threads?fields=id,timestamp&limit=25&access_token='+enc(token));
+      var j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||'gagal membaca postingan');
+      var rows=[];
+      for(var p of (j.data||[])){
+        try{
+          var ir=await fetch('https://graph.threads.net/v1.0/'+p.id+'/insights?metric=views,likes,replies,reposts,quotes&access_token='+enc(token));
+          var ij=await ir.json(); if(!ir.ok) throw new Error((ij.error&&ij.error.message)||'insights');
+          var m={}; (ij.data||[]).forEach(function(d){m[d.name]=(d.values&&d.values[0]&&d.values[0].value)||(d.total_value&&d.total_value.value)||0});
+          rows.push({h:new Date(p.timestamp).getHours(),s:(m.likes||0)+2*(m.replies||0)+3*((m.reposts||0)+(m.quotes||0))+0.02*(m.views||0)});
+        }catch(e){ if(!rows.length) throw new Error('butuh izin threads_manage_insights'); }
+      }
+      if(rows.length<6) throw new Error('data performa belum cukup (minimal 6 postingan)');
+      var b={}; rows.forEach(function(x){(b[x.h]=b[x.h]||[]).push(x.s)});
+      var avg=Object.keys(b).map(function(k){return {h:+k,s:b[k].reduce(function(a,c){return a+c},0)/b[k].length}}).sort(function(a,c){return c.s-a.s});
+      var pick=[], far=function(a,c){var d=Math.abs(a-c);return Math.min(d,24-d)>=3};
+      avg.forEach(function(x){if(pick.length<3&&pick.every(function(q){return far(q,x.h)})) pick.push(x.h)});
+      D.forEach(function(d){if(pick.length<3&&pick.every(function(q){return far(q,d)})) pick.push(d)});
+      A().hours=pick; A().src='learned'; A().note='';
+      log('learn','Jam terbaik diperbarui dari performa akun: '+pick.slice().sort(function(a,c){return a-c}).map(hh).join(', '));
+    }catch(e){
+      if(!A().hours) A().hours=D.slice(); A().src='default'; A().note=e.message;
+      log('learn','Memakai jam default ('+e.message+')');
+    }
+    A().lastLearn=Date.now();
+  }
+
+  function slots(){
+    var N=A().perDay, days=A().horizon||7, hrs=(A().hours||D).slice(0,N), out=[], now=Date.now();
+    for(var d=0; d<days; d++) hrs.forEach(function(h){
+      var t=new Date(); t.setDate(t.getDate()+d); t.setHours(h,(t.getDate()*7+h*13)%45+5,0,0);
+      if(t.getTime()<now+10*60000) return;
+      var near=state.queue.some(function(q){return ['awaiting_approval','pending','due','publishing','published'].indexOf(q.status)>-1&&Math.abs(new Date(q.scheduledAt)-t)<75*60000});
+      if(!near) out.push(t);
+    });
+    return out.sort(function(a,c){return a-c});
+  }
+  function rebalance(doReschedule){
+    if(doReschedule){
+      var cutoff=Date.now()+2*60000;
+      var futureAuto=state.queue.filter(function(q){
+        return q.auto && q.status==='pending' && new Date(q.scheduledAt).getTime()>cutoff;
+      }).sort(function(a,c){return new Date(a.scheduledAt)-new Date(c.scheduledAt)});
+      if(futureAuto.length){
+        var others=state.queue.filter(function(q){return futureAuto.indexOf(q)<0});
+        state.queue=others;
+        var s=slots();
+        futureAuto.forEach(function(q,i){
+          if(i<s.length) q.scheduledAt=s[i].toISOString();
+          state.queue.push(q);
+        });
+      }
+    }
+    return slots();
+  }
+  window.__autoPre=function(){ /* No-op: jangan geser jadwal yang sudah jatuh tempo */ };
+
+  async function fill(force, doReschedule){
+    var left=rebalance(!!doReschedule);
+    if(!left.length) return {created:0,reason:'full'};
+    if(!hasKey()) return {created:0,reason:'no_key'};
+    if(!force && Date.now()-A().failAt<15*60000) return {created:0,reason:'cooldown'};
+    var maxBatch=Math.min(left.length, A().horizon===30?30:(A().horizon===14?20:14));
+    left=left.slice(0,maxBatch);
+    var stamp=(state.accountAnalysis&&state.accountAnalysis.analyzedAt)||'';
+    if(stamp!==A().planStamp){A().planStamp=stamp;A().usedPlan=[];}
+    var texts=[];
+    (state.plan30Days||[]).forEach(function(pl){ if(texts.length<left.length&&pl.post_draft&&A().usedPlan.indexOf(pl.day)<0){texts.push(pl.post_draft);A().usedPlan.push(pl.day);} });
+    var need=left.length-texts.length;
+    if(need>0){
+      var recent=state.queue.slice(-15).map(function(q){return q.text}).concat((state.history||[]).slice(0,5).map(function(x){return x.text})).filter(Boolean).slice(0,15);
+      var topics=((state.accountAnalysis&&state.accountAnalysis.topTopics)||[]).join(', ')||'sesuai persona';
+      try{
+        var r=await callGemini('Kamu penulis konten Threads. Persona akun: '+state.settings.brandVoice+'\nTopik utama: '+topics+'\nBuat '+need+' postingan Threads BARU yang bervariasi (opini, tips, cerita singkat, pertanyaan), maksimal 400 karakter, bahasa natural, tanpa markdown, tiap postingan beda sudut.\nJangan mirip dengan ini:\n'+recent.map(function(t){return '- '+t.slice(0,100)}).join('\n')+'\nKembalikan HANYA JSON: {"posts":["..."]}');
+        (r.posts||[]).forEach(function(t){ if(typeof t==='string'&&t.trim()&&texts.length<left.length) texts.push(t.trim()); });
+      }catch(e){ A().failAt=Date.now(); log('error','Gagal membuat konten: '+e.message); }
+    }
+    var media=(state.productMedia||[]).filter(function(x){return x.url});
+    var targetStatus=A().requireApproval?'awaiting_approval':'pending';
+    texts.forEach(function(t,i){
+      var mm=null; if(media.length&&A().mediaIdx%2===0) mm=media[Math.floor(A().mediaIdx/2)%media.length]; A().mediaIdx++;
+      state.queue.push({id:'auto-'+Date.now()+'-'+i,text:t.slice(0,500),url:'',mediaType:mm?mm.type:'TEXT',mediaUrl:mm?mm.url:'',mediaLabel:mm?mm.label:'',scheduledAt:left[i].toISOString(),status:targetStatus,auto:true});
+    });
+    if(texts.length){
+      A().failAt=0;
+      log('plan', A().requireApproval ? (texts.length+' draf jadwal siap di jam terbaik (menunggu 1x approval)') : (texts.length+' postingan baru dijadwalkan otomatis di jam terbaik'));
+    }
+    return {created:texts.length,reason:texts.length?'ok':'empty'};
+  }
+
+  async function reply(){
+    var d=await fetchConnectedThreadsData(); if(!d) return;
+    var fresh=(d.comments||[]).filter(function(c){return A().replied.indexOf(c.id)<0&&Date.now()-new Date(c.timestamp)<3*86400000}).slice(0,5);
+    if(!fresh.length||!hasKey()) return;
+    var r=await callGemini('Persona akun: '+state.settings.brandVoice+'\nBalas komentar berikut dengan natural, ramah, maksimal 300 karakter, tanpa markdown.\n'+JSON.stringify(fresh.map(function(c){return {id:c.id,user:c.username,comment:c.text,on_post:c.parentPostText.slice(0,120)}}))+'\nKembalikan HANYA JSON: {"replies":[{"id":"...","reply":"..."}]}');
+    var n=0;
+    for(var x of (r.replies||[])){
+      if(!x.id||!x.reply) continue;
+      if(await publishToThreadsAPI(String(x.reply).slice(0,500),x.id)){A().replied.push(x.id);A().repliesSent++;n++;}
+    }
+    A().replied=A().replied.slice(-300);
+    if(n) log('reply',n+' komentar dibalas otomatis');
+  }
+
+  function scan(){
+    state.queue.filter(function(q){return q.auto}).forEach(function(q){
+      var key=q.id+':'+q.status;
+      if((q.status==='published'||q.status==='failed')&&A().seen.indexOf(key)<0){
+        A().seen.push(key);
+        log(q.status==='published'?'post':'error',(q.status==='published'?'Terbit: ':'Gagal terbit: ')+q.text.slice(0,70));
+      }
+    });
+    A().seen=A().seen.slice(-200);
+  }
+
+  async function tick(force, doReschedule){
+    if(!A().enabled||busy) return; busy=true;
+    var rb=$('apRunNow');
+    if(force&&rb){ rb.disabled=true; rb.textContent='Memproses...'; }
+    try{
+      if(hasApi()&&(force||!A().hours||Date.now()-A().lastLearn>20*3600000)) await learn();
+      if(!A().hours){A().hours=D.slice();A().src='default';}
+      var res=await fill(force, doReschedule);
+      if(force&&res){
+        if(res.created>0) showToast(res.created+' jadwal baru berhasil dibuat di jam terbaik!','success');
+        else if(res.reason==='full') showToast('Semua slot jadwal untuk rentang '+String(A().horizon||7)+' hari sudah terisi.','info');
+        else if(res.reason==='no_key') showToast('Isi Gemini API Key dulu di Pengaturan.','warning');
+      }
+      if(A().autoReply&&hasApi()&&hasKey()&&(force||Date.now()-A().lastReply>2*3600000)){ A().lastReply=Date.now(); await reply(); }
+    }catch(e){
+      if(e.message!=='NO_GEMINI_KEY'){
+        log('error',e.message);
+        if(force) showToast('Autopilot kendala: '+e.message,'error');
+      }
+    }
+    finally{
+      A().lastReportAt=Date.now(); scan(); busy=false;
+      if(force&&rb){ rb.disabled=false; rb.textContent='Jalankan sekarang'; }
+      saveState(); render();
+      if(state.activePage==='kalender'){renderCalendar();renderQueue();}
+      if(typeof checkQueueDue==='function') checkQueueDue();
+    }
+  }
+
+  function render(){
+    var a=A(), st=$('apStatus'); if(!st) return;
+    $('apSwitch').checked=a.enabled; $('apPerDay').value=String(a.perDay); $('apReply').checked=a.autoReply;
+    if($('apHorizon')) $('apHorizon').value=String(a.horizon||7);
+    if($('apRequireApproval')) $('apRequireApproval').checked=a.requireApproval!==false;
+    var drafts=state.queue.filter(function(q){return q.status==='awaiting_approval'}).sort(function(x,y){return new Date(x.scheduledAt)-new Date(y.scheduledAt)});
+    st.className='ap-pill '+(drafts.length?'ap-semi':(a.enabled?(hasApi()?'ap-on':'ap-semi'):'ap-off'));
+    st.textContent=drafts.length?(drafts.length+' draf tunggu 1x approval'):(a.enabled?(hasApi()?'Aktif, jadwal & auto-post berjalan':'Aktif, menunggu klik Post'):'Nonaktif');
+    var ab=$('apApprovalBox'), al=$('apApprovalList'), at=$('apApprovalTitle'), abtn=$('apApproveAllBtn');
+    if(ab&&al){
+      ab.classList.toggle('hidden',!drafts.length);
+      if(drafts.length){
+        if(at) at.textContent=drafts.length+' Postingan Siap Dijadwalkan (1x Approval)';
+        if(abtn) abtn.textContent='Setujui & Jadwalkan Semua ('+drafts.length+')';
+        al.innerHTML=drafts.map(function(d){
+          var dt=new Date(d.scheduledAt).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+          var mtag=d.mediaLabel?' <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">'+escapeHtml(d.mediaLabel)+'</span>':'';
+          return '<div class="ap-draft-item"><div class="min-w-0 flex-1"><div class="text-[11px] font-bold text-[#2740d8] mb-0.5">'+escapeHtml(dt)+mtag+'</div><p class="text-xs text-zinc-700 leading-snug">'+escapeHtml(d.text)+'</p></div><button type="button" data-ap-del="'+escapeHtml(d.id)+'" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded" title="Hapus draf ini">&times;</button></div>';
+        }).join('');
+      }
+    }
+    var notes=[];
+    if(!hasKey()) notes.push('Isi Gemini API key di Pengaturan agar konten bisa dibuat otomatis.');
+    if(!hasApi()) notes.push('Tanpa token Threads, postingan hanya muncul sebagai pengingat dan kamu masih perlu menekan Post. Hubungkan token di Pengaturan untuk posting penuh otomatis.');
+    if(a.enabled) notes.push('Threads API resmi belum menyediakan jadwal di server Meta, jadi setelah 1x Approval biarkan tab browser ini tetap terbuka agar posting terbit tepat di jam terbaik.');
+    var nb=$('apNote'); nb.textContent=notes.join(' '); nb.classList.toggle('hidden',!notes.length);
+    var now=new Date(), wk=Date.now()+Math.max(7,a.horizon||7)*86400000;
+    $('apToday').textContent=state.queue.filter(function(q){return q.status==='published'&&sameDay(new Date(q.scheduledAt),now)}).length;
+    var pend=state.queue.filter(function(q){return q.status==='pending'&&new Date(q.scheduledAt)<wk}).sort(function(x,y){return new Date(x.scheduledAt)-new Date(y.scheduledAt)});
+    $('apQueue').textContent=pend.length;
+    $('apReplies').textContent=a.repliesSent;
+    $('apFail').textContent=state.queue.filter(function(q){return q.status==='failed'&&Date.now()-new Date(q.scheduledAt)<7*86400000}).length;
+    var hrs=(a.hours||D).slice(0,a.perDay).sort(function(x,y){return x-y});
+    $('apHours').innerHTML=hrs.map(function(x){return '<span class="ap-chip">'+hh(x)+'</span>'}).join('');
+    $('apHoursSrc').textContent=a.src==='learned'?'Dipelajari dari performa postinganmu dan diperbarui tiap hari.':'Jam bawaan'+(a.note?' ('+a.note+')':'')+'. Akan berganti otomatis begitu data performa tersedia.';
+    var lr=$('apLastReport');
+    if(lr) lr.textContent=a.lastReportAt?'Diperbarui '+new Date(a.lastReportAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'';
+    var pnb=$('apPublishNextBtn'), cd=$('apCountdown');
+    if(pend.length){
+      var diffMs=new Date(pend[0].scheduledAt).getTime()-Date.now();
+      if(cd){
+        if(diffMs<=0) cd.textContent='Waktunya tayang sekarang!';
+        else {
+          var mins=Math.floor(diffMs/60000), hrsLeft=Math.floor(mins/60), daysLeft=Math.floor(hrsLeft/24);
+          cd.textContent='Tayang otomatis dalam '+(daysLeft>0?daysLeft+' hari ':'')+(hrsLeft%24>0?(hrsLeft%24)+' jam ':'')+(mins%60)+' menit';
+        }
+      }
+      if(pnb){ pnb.classList.remove('hidden'); pnb.setAttribute('data-post-id',pend[0].id); }
+    } else {
+      if(cd) cd.textContent='';
+      if(pnb) pnb.classList.add('hidden');
+    }
+    $('apNext').textContent=pend.length?new Date(pend[0].scheduledAt).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(pend[0].mediaLabel?' ['+pend[0].mediaLabel+']':'')+': '+pend[0].text.slice(0,140):'Belum ada postingan terjadwal.';
+    var up=$('apUpcomingMini');
+    if(up){
+      var nextList=pend.slice(1,4);
+      up.innerHTML=nextList.map(function(it){
+        var dt=new Date(it.scheduledAt).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        var tag=it.mediaLabel?' <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">'+escapeHtml(it.mediaLabel)+'</span>':'';
+        return '<li class="truncate">• <strong>'+escapeHtml(dt)+'</strong>'+tag+' — '+escapeHtml(it.text.slice(0,80))+'</li>';
+      }).join('');
+    }
+    $('apLog').innerHTML=a.log.length?a.log.slice(0,8).map(function(l){return '<li><time>'+new Date(l.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</time><span>'+escapeHtml(l.msg)+'</span></li>'}).join(''):'<li><span class="text-zinc-500">Belum ada aktivitas. Laporan akan muncul di sini.</span></li>';
+  }
+
+  $('apSwitch').addEventListener('change',function(){
+    if(this.checked&&!hasKey()){ this.checked=false; showToast('Isi Gemini API key dulu di Pengaturan.','warning'); switchPage('pengaturan'); return; }
+    A().enabled=this.checked; A().userDisabled=!this.checked;
+    log('plan',A().enabled?'Autopilot diaktifkan':'Autopilot dinonaktifkan'); saveState(); render(); if(A().enabled) tick(true);
+  });
+  $('apPerDay').addEventListener('change',function(){A().perDay=+this.value;rebalance(true);saveState();tick(false,true);render();});
+  if($('apPublishNextBtn')) $('apPublishNextBtn').addEventListener('click',async function(){
+    var id=this.getAttribute('data-post-id');
+    var item=state.queue.find(function(q){return q.id===id});
+    if(!item) return;
+    item.scheduledAt=new Date(Date.now()-1000).toISOString();
+    saveState();
+    this.disabled=true; this.textContent='Mengirim...';
+    await checkQueueDue();
+    this.disabled=false; this.textContent='Terbitkan Sekarang';
+    render();
+  });
+  if($('apHorizon')) $('apHorizon').addEventListener('change',function(){A().horizon=+this.value;saveState();render();if(A().enabled) tick(false);});
+  if($('apRequireApproval')) $('apRequireApproval').addEventListener('change',function(){A().requireApproval=this.checked;saveState();render();});
+  $('apReply').addEventListener('change',function(){A().autoReply=this.checked;saveState();});
+  if($('apApproveAllBtn')) $('apApproveAllBtn').addEventListener('click',function(){
+    var n=0;
+    state.queue.forEach(function(q){ if(q.status==='awaiting_approval'){ q.status='pending'; n++; } });
+    if(!n) return;
+    log('plan','1x Approval selesai: '+n+' postingan resmi dijadwalkan & siap auto-post');
+    saveState(); render();
+    if(typeof renderCalendar==='function') renderCalendar();
+    if(typeof renderQueue==='function') renderQueue();
+    if(typeof renderHome==='function') renderHome();
+    showToast(n+' postingan disetujui & langsung dijadwalkan otomatis!','success');
+  });
+  if($('apClearDraftsBtn')) $('apClearDraftsBtn').addEventListener('click',function(){
+    var before=state.queue.length;
+    state.queue=state.queue.filter(function(q){return q.status!=='awaiting_approval'});
+    var removed=before-state.queue.length;
+    if(removed) log('plan',removed+' draf jadwal dihapus');
+    saveState(); render();
+    if(typeof renderCalendar==='function') renderCalendar();
+    if(typeof renderQueue==='function') renderQueue();
+    showToast(removed+' draf dihapus.','success');
+  });
+  if($('apApprovalList')) $('apApprovalList').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-ap-del]');
+    if(!btn) return;
+    var id=btn.getAttribute('data-ap-del');
+    state.queue=state.queue.filter(function(q){return q.id!==id});
+    saveState(); render();
+    if(typeof renderCalendar==='function') renderCalendar();
+    if(typeof renderQueue==='function') renderQueue();
+  });
+  $('apRunNow').addEventListener('click',function(){ if(!A().enabled) return showToast('Aktifkan autopilot dulu.','warning'); tick(true); });
+  if($('apCopyReportBtn')){
+    $('apCopyReportBtn').addEventListener('click',function(){
+      var a=A(), hrs=(a.hours||D).slice(0,a.perDay).sort(function(x,y){return x-y}).map(hh).join(', ');
+      var pend=state.queue.filter(function(q){return q.status==='pending'}).sort(function(x,y){return new Date(x.scheduledAt)-new Date(y.scheduledAt)}).slice(0,3);
+      var lines=[
+        '=== REPORT AUTOPILOT THREADSAI ===',
+        'Status: '+($('apStatus')?$('apStatus').textContent:'-'),
+        'Jam Terbaik ('+(a.src==='learned'?'Performa Akun':'Default')+'): '+hrs,
+        'Terbit Hari Ini: '+($('apToday')?$('apToday').textContent:'0')+' | Terjadwal 7 Hari: '+($('apQueue')?$('apQueue').textContent:'0')+' | Balasan Terkirim: '+a.repliesSent,
+        '',
+        'Jadwal Berikutnya:',
+        pend.length?pend.map(function(q){return '- '+new Date(q.scheduledAt).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(q.mediaLabel?' ['+q.mediaLabel+']':'')+': '+q.text.slice(0,120)}).join('\n'):'- Belum ada jadwal',
+        '',
+        'Log Aktivitas Terbaru:',
+        a.log.length?a.log.slice(0,5).map(function(l){return '- ['+new Date(l.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'] '+l.msg}).join('\n'):'- Belum ada aktivitas'
+      ];
+      copyText(lines.join('\n'),'Ringkasan report disalin!');
+    });
+  }
+
+  window.__apTick=tick;
+  window.__apAutoActivate=async function(goHome){
+    if(!hasKey()) return;
+    if(!A().userDisabled && !A().enabled){
+      A().enabled=true;
+      log('plan','Autopilot aktif otomatis setelah koneksi tervalidasi');
+    }
+    saveState(); render();
+    if(goHome){
+      switchPage('beranda');
+      var card=$('autopilotCard'); if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
+      showToast('Autopilot aktif otomatis! Jam terbaik & jadwal 7 hari sedang disiapkan di Report.','success');
+    }
+    if(A().enabled) await tick(true);
+  };
+
+  var rh=renderHome; renderHome=function(){rh.apply(this,arguments);render();};
+  render(); setInterval(function(){tick(false)},60000);
+  setTimeout(function(){
+    if(hasKey()&&hasApi()&&!A().enabled&&!A().userDisabled){ window.__apAutoActivate(false); }
+    else { tick(false); }
+  },3000);
+  if(window.lucide) lucide.createIcons();
+});
+</script>
+</body>
+</html>
