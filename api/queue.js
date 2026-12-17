@@ -1,0 +1,155 @@
+// api/queue.js
+// Endpoint server Vercel untuk menyimpan & mengambil antrean jadwal (setelah 1x Approval)
+// Tanpa npm package tambahan: memakai Upstash Redis / Vercel KV REST API bawaan.
+
+const QUEUE_KEY = 'threadsai:queue';
+const LOGS_KEY = 'threadsai:logs';
+
+function getRedisConfig() {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    throw new Error('Env KV_REST_API_URL / KV_REST_API_TOKEN (atau UPSTASH_REDIS_REST_*) belum diset.');
+  }
+  return { url: url.replace(/\/+$/, ''), token };
+}
+
+async function redisCommand(commandArgs) {
+  const { url, token } = getRedisConfig();
+  const res = await fetch(`${url}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(commandArgs),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) {
+    throw new Error(data.error || `Redis HTTP ${res.status}`);
+  }
+  return data.result;
+}
+
+async function readJsonKey(key, fallback) {
+  const raw = await redisCommand(['GET', key]);
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+async function writeJsonKey(key, value) {
+  await redisCommand(['SET', key, JSON.stringify(value)]);
+}
+
+function setCors(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+}
+
+function isAuthorized(req) {
+  const secret = process.env.DASHBOARD_SECRET;
+  if (!secret) return true; // Opsional: set DASHBOARD_SECRET jika ingin mengunci endpoint
+  const auth = req.headers.authorization || '';
+  return auth === `Bearer ${secret}`;
+}
+
+module.exports = async function handler(req, res) {
+  setCors(res);
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
+  if (!isAuthorized(req)) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+
+  try {
+    if (req.method === 'GET') {
+      const [queue, logs] = await Promise.all([
+        readJsonKey(QUEUE_KEY, []),
+        readJsonKey(LOGS_KEY, []),
+      ]);
+      return res.status(200).json({
+        ok: true,
+        queue: Array.isArray(queue) ? queue : [],
+        logs: Array.isArray(logs) ? logs : [],
+      });
+    }
+
+    if (req.method === 'POST') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+      const incoming = Array.isArray(body.items) ? body.items : (Array.isArray(body.queue) ? body.queue : null);
+
+      if (!incoming) {
+        return res.status(400).json({ ok: false, error: 'Payload harus berisi array "items" atau "queue".' });
+      }
+
+      const existing = await readJsonKey(QUEUE_KEY, []);
+      const existingMap = new Map((Array.isArray(existing) ? existing : []).map((it) => [it.id, it]));
+
+      let added = 0;
+      let updated = 0;
+
+      for (const raw of incoming) {
+        if (!raw || !raw.id || !raw.text || !raw.scheduledAt) continue;
+
+        const prev = existingMap.get(raw.id);
+        // Jangan timpa postingan yang sudah terbit
+        if (prev && prev.status === 'published') continue;
+
+        const cleanItem = {
+          id: String(raw.id),
+          text: String(raw.text).slice(0, 500),
+          url: raw.url ? String(raw.url) : '',
+          mediaType: raw.mediaType === 'VIDEO' || raw.mediaType === 'IMAGE' ? raw.mediaType : 'TEXT',
+          mediaUrl: raw.mediaUrl && /^https?:\/\//i.test(raw.mediaUrl) ? String(raw.mediaUrl) : '',
+          mediaLabel: raw.mediaLabel ? String(raw.mediaLabel) : '',
+          scheduledAt: new Date(raw.scheduledAt).toISOString(),
+          status: raw.status === 'awaiting_approval' ? 'awaiting_approval' : 'pending',
+          auto: Boolean(raw.auto),
+          updatedAt: new Date().toISOString(),
+        };
+
+        if (prev) updated += 1;
+        else added += 1;
+        existingMap.set(cleanItem.id, cleanItem);
+      }
+
+      const merged = Array.from(existingMap.values()).sort(
+        (a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
+      );
+      await writeJsonKey(QUEUE_KEY, merged);
+
+      const logs = await readJsonKey(LOGS_KEY, []);
+      const nextLogs = [
+        {
+          t: Date.now(),
+          kind: 'plan',
+          msg: `Sinkron jadwal server: ${added} baru, ${updated} diperbarui`,
+        },
+        ...(Array.isArray(logs) ? logs : []),
+      ].slice(0, 60);
+      await writeJsonKey(LOGS_KEY, nextLogs);
+
+      return res.status(200).json({ ok: true, added, updated, total: merged.length });
+    }
+
+    if (req.method === 'DELETE') {
+      const id = req.query?.id ? String(req.query.id) : '';
+      if (!id) {
+        return res.status(400).json({ ok: false, error: 'Parameter ?id=... wajib diisi.' });
+      }
+      const existing = await readJsonKey(QUEUE_KEY, []);
+      const filtered = (Array.isArray(existing) ? existing : []).filter((it) => it.id !== id);
+      await writeJsonKey(QUEUE_KEY, filtered);
+      return res.status(200).json({ ok: true, removed: existing.length - filtered.length, total: filtered.length });
+    }
+
+    return res.status(405).json({ ok: false, error: 'Method tidak didukung' });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || 'Internal Server Error' });
+  }
+}
