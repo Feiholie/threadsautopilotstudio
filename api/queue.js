@@ -1,9 +1,11 @@
 // api/queue.js
-// Endpoint server Vercel untuk menyimpan & mengambil antrean jadwal (setelah 1x Approval)
-// Tanpa npm package tambahan: memakai Upstash Redis / Vercel KV REST API bawaan.
+// Endpoint server Vercel (Multi-Akun Threads) tanpa npm package tambahan.
+// Menyimpan antrean jadwal, log laporan, dan daftar akun Threads di Upstash Redis.
 
 const QUEUE_KEY = 'threadsai:queue';
 const LOGS_KEY = 'threadsai:logs';
+const ACCOUNTS_KEY = 'threadsai:accounts';
+const NIMBRUNG_KEY = 'threadsai:nimbrung';
 
 function getRedisConfig() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -58,6 +60,49 @@ function isAuthorized(req) {
   return auth === `Bearer ${secret}`;
 }
 
+function maskToken(tok) {
+  const s = String(tok || '');
+  if (s.length <= 10) return '****';
+  return `${s.slice(0, 5)}...${s.slice(-4)}`;
+}
+
+function getEnvAccounts() {
+  const list = [];
+  if (process.env.THREADS_ACCOUNTS_JSON) {
+    try {
+      const parsed = JSON.parse(process.env.THREADS_ACCOUNTS_JSON);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((a, idx) => {
+          if (a && a.userId && a.token) {
+            list.push({
+              id: String(a.id || a.userId || `env-${idx}`),
+              username: String(a.username || a.userId),
+              userId: String(a.userId),
+              source: 'env',
+              tokenMasked: maskToken(a.token),
+            });
+          }
+        });
+      }
+    } catch {
+      // Abaikan jika format JSON tidak valid
+    }
+  }
+  if (process.env.THREADS_USER_ID && process.env.THREADS_ACCESS_TOKEN) {
+    const id = String(process.env.THREADS_USER_ID);
+    if (!list.some((a) => a.userId === id)) {
+      list.push({
+        id: 'default',
+        username: process.env.THREADS_USERNAME || 'Akun Utama (Env)',
+        userId: id,
+        source: 'env',
+        tokenMasked: maskToken(process.env.THREADS_ACCESS_TOKEN),
+      });
+    }
+  }
+  return list;
+}
+
 module.exports = async function handler(req, res) {
   setCors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -68,21 +113,89 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const [queue, logs] = await Promise.all([
+      const [queue, logs, storedAccounts, nimbrung] = await Promise.all([
         readJsonKey(QUEUE_KEY, []),
         readJsonKey(LOGS_KEY, []),
+        readJsonKey(ACCOUNTS_KEY, []),
+        readJsonKey(NIMBRUNG_KEY, []),
       ]);
+
+      const safeStored = (Array.isArray(storedAccounts) ? storedAccounts : []).map((a) => ({
+        id: a.id,
+        username: a.username || a.userId,
+        userId: a.userId,
+        source: 'redis',
+        tokenMasked: maskToken(a.token),
+        addedAt: a.addedAt || null,
+      }));
+
+      // Gabungkan akun dari Redis dan Environment Variables (tanpa mengirim token asli)
+      const envAccounts = getEnvAccounts().filter(
+        (ea) => !safeStored.some((sa) => sa.id === ea.id || sa.userId === ea.userId)
+      );
+
       return res.status(200).json({
         ok: true,
         queue: Array.isArray(queue) ? queue : [],
         logs: Array.isArray(logs) ? logs : [],
+        accounts: [...safeStored, ...envAccounts],
+        nimbrung: Array.isArray(nimbrung) ? nimbrung : [],
       });
     }
 
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-      const incoming = Array.isArray(body.items) ? body.items : (Array.isArray(body.queue) ? body.queue : null);
 
+      // Aksi 1: Tambah / perbarui akun Threads di Redis
+      if (body.action === 'save_account') {
+        const acct = body.account || body;
+        if (!acct.userId || !acct.token) {
+          return res.status(400).json({ ok: false, error: 'userId dan token wajib diisi.' });
+        }
+        const accounts = await readJsonKey(ACCOUNTS_KEY, []);
+        const list = Array.isArray(accounts) ? accounts : [];
+        const id = String(acct.id || acct.userId);
+        const clean = {
+          id,
+          username: String(acct.username || acct.userId).replace(/^@/, ''),
+          userId: String(acct.userId).trim(),
+          token: String(acct.token).trim(),
+          addedAt: new Date().toISOString(),
+        };
+        const idx = list.findIndex((a) => a.id === id || a.userId === clean.userId);
+        if (idx >= 0) list[idx] = clean;
+        else list.push(clean);
+        await writeJsonKey(ACCOUNTS_KEY, list);
+
+        return res.status(200).json({
+          ok: true,
+          account: {
+            id: clean.id,
+            username: clean.username,
+            userId: clean.userId,
+            source: 'redis',
+            tokenMasked: maskToken(clean.token),
+          },
+          totalAccounts: list.length,
+        });
+      }
+
+      // Aksi 2: Hapus akun Threads dari Redis
+      if (body.action === 'delete_account') {
+        const targetId = String(body.accountId || body.id || '');
+        if (!targetId) {
+          return res.status(400).json({ ok: false, error: 'accountId wajib diisi.' });
+        }
+        const accounts = await readJsonKey(ACCOUNTS_KEY, []);
+        const filtered = (Array.isArray(accounts) ? accounts : []).filter(
+          (a) => a.id !== targetId && a.userId !== targetId
+        );
+        await writeJsonKey(ACCOUNTS_KEY, filtered);
+        return res.status(200).json({ ok: true, totalAccounts: filtered.length });
+      }
+
+      // Aksi 3 (default): Simpan / sinkron antrean jadwal (termasuk label accountId)
+      const incoming = Array.isArray(body.items) ? body.items : (Array.isArray(body.queue) ? body.queue : null);
       if (!incoming) {
         return res.status(400).json({ ok: false, error: 'Payload harus berisi array "items" atau "queue".' });
       }
@@ -97,11 +210,12 @@ module.exports = async function handler(req, res) {
         if (!raw || !raw.id || !raw.text || !raw.scheduledAt) continue;
 
         const prev = existingMap.get(raw.id);
-        // Jangan timpa postingan yang sudah terbit
         if (prev && prev.status === 'published') continue;
 
         const cleanItem = {
           id: String(raw.id),
+          accountId: raw.accountId ? String(raw.accountId) : (raw.threadsUserId ? String(raw.threadsUserId) : 'default'),
+          accountUsername: raw.accountUsername ? String(raw.accountUsername).replace(/^@/, '') : '',
           text: String(raw.text).slice(0, 500),
           url: raw.url ? String(raw.url) : '',
           mediaType: raw.mediaType === 'VIDEO' || raw.mediaType === 'IMAGE' ? raw.mediaType : 'TEXT',
@@ -138,9 +252,19 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
+      if (req.query?.accountId) {
+        const targetId = String(req.query.accountId);
+        const accounts = await readJsonKey(ACCOUNTS_KEY, []);
+        const filtered = (Array.isArray(accounts) ? accounts : []).filter(
+          (a) => a.id !== targetId && a.userId !== targetId
+        );
+        await writeJsonKey(ACCOUNTS_KEY, filtered);
+        return res.status(200).json({ ok: true, removedAccount: targetId, totalAccounts: filtered.length });
+      }
+
       const id = req.query?.id ? String(req.query.id) : '';
       if (!id) {
-        return res.status(400).json({ ok: false, error: 'Parameter ?id=... wajib diisi.' });
+        return res.status(400).json({ ok: false, error: 'Parameter ?id=... atau ?accountId=... wajib diisi.' });
       }
       const existing = await readJsonKey(QUEUE_KEY, []);
       const filtered = (Array.isArray(existing) ? existing : []).filter((it) => it.id !== id);
@@ -152,4 +276,4 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message || 'Internal Server Error' });
   }
-}
+};
